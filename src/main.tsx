@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { Stage } from './components/Stage'
+import { Hero } from './sections/Hero'
 import './styles/base.css'
 
-createRoot(document.getElementById('root')!).render(<Stage />)
+createRoot(document.getElementById('root')!).render(<Hero />)

@@ -39,12 +39,16 @@ function Shoe() {
     return { copy, surface, length: bounds.getSize(new Vector3()).z }
   }, [scene])
   useEffect(() => () => model.surface.dispose(), [model])
-  const scale = Math.min(width * 0.76, height * 1.13) / model.length
+  const scale =
+    Math.min(width * (width < height ? 0.9 : 0.59), height * 0.76) /
+    model.length
   return (
-    <group ref={ref} rotation={[0.07, 0.11, 0]}>
-      <group rotation={[0, 0, 0.23]} scale={scale}>
-        <group rotation={[0, Math.PI / 2, 0]}>
-          <primitive object={model.copy} dispose={null} />
+    <group position={[-width * 0.022, height * 0.019, 0]}>
+      <group ref={ref} rotation={[0.07, 0.11, 0]}>
+        <group rotation={[0, 0, 0.23]} scale={scale}>
+          <group rotation={[0, Math.PI / 2, 0]}>
+            <primitive object={model.copy} dispose={null} />
+          </group>
         </group>
       </group>
     </group>
@@ -61,7 +65,6 @@ export function Studio() {
   useEffect(() => () => map.dispose(), [map])
   return (
     <>
-      <color attach="background" args={['#080808']} />
       <primitive object={map} attach="environment" />
       <directionalLight position={[-3, 5, 4]} intensity={0.4} />
       <directionalLight position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />

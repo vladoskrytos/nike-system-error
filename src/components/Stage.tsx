@@ -54,7 +54,7 @@ export function Stage() {
       <Canvas
         camera={{ position: [0, 0, 7], fov: 30, near: 0.1, far: 30 }}
         dpr={[1, profile.dpr]}
-        gl={{ antialias: profile.antialias, alpha: false }}
+        gl={{ antialias: profile.antialias, alpha: true }}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener(
             'webglcontextlost',
