@@ -1,6 +1,8 @@
 import { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
-import { useGLTF } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import type { BootResources } from '../store/boot'
+import { useThree, useLoader } from '@react-three/fiber'
 import {
   Box3,
   Vector3,
@@ -13,11 +15,12 @@ import { chrome } from '../materials/chrome'
 import { studioMap } from '../utils/studio'
 import { SceneContext } from '../store/scene'
 
-function Shoe() {
-  const { scene } = useGLTF(
+function Shoe({ resources }: { resources: BootResources }) {
+  const { scene } = useLoader(
+    GLTFLoader,
     import.meta.env.BASE_URL + 'models/air-tn.glb',
-    false,
-    true,
+    (loader) => loader.setMeshoptDecoder(MeshoptDecoder),
+    resources.bytes,
   )
   const ref = useInspection()
   const { width, height } = useThree((s) => s.viewport)
@@ -38,6 +41,22 @@ function Shoe() {
     copy.position.sub(bounds.getCenter(new Vector3()))
     return { copy, surface, length: bounds.getSize(new Vector3()).z }
   }, [scene])
+  useLayoutEffect(() => {
+    resources.decoded()
+    // Wait for the actual shoe draw, including the environment and shader.
+    const mesh = model.copy.getObjectByProperty('isMesh', true)!
+    const previous = mesh.onAfterRender
+    let frame = 0
+    mesh.onAfterRender = function (...args) {
+      previous.apply(this, args)
+      mesh.onAfterRender = previous
+      frame = requestAnimationFrame(resources.rendered)
+    }
+    return () => {
+      mesh.onAfterRender = previous
+      cancelAnimationFrame(frame)
+    }
+  }, [model, resources])
   useEffect(() => () => model.surface.dispose(), [model])
   const scale =
     Math.min(width * (width < height ? 0.9 : 0.59), height * 0.76) /
@@ -55,7 +74,7 @@ function Shoe() {
   )
 }
 
-export function Studio() {
+export function Studio({ resources }: { resources: BootResources }) {
   const { profile } = useContext(SceneContext)
   const scene = useThree((s) => s.scene)
   useLayoutEffect(() => {
@@ -68,7 +87,7 @@ export function Studio() {
       <primitive object={map} attach="environment" />
       <directionalLight position={[-3, 5, 4]} intensity={0.4} />
       <directionalLight position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
-      <Shoe />
+      <Shoe resources={resources} />
     </>
   )
 }

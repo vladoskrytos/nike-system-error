@@ -1,3 +1,4 @@
+import type { BootResources, Entrance } from '../store/boot'
 import { useLayoutEffect, useRef } from 'react'
 import { Stage } from '../components/Stage'
 import { animateHero } from '../animations/hero'
@@ -95,18 +96,35 @@ function Telemetry() {
   )
 }
 
-export function Hero() {
+export function Hero({
+  resources,
+  entrance,
+  blocked,
+}: {
+  resources: BootResources
+  entrance: Entrance
+  blocked: boolean
+}) {
   const hero = useRef<HTMLElement>(null)
-  useLayoutEffect(() => animateHero(hero.current!), [])
+  useLayoutEffect(() => {
+    if (entrance === 'reveal' || entrance === 'instant')
+      return animateHero(hero.current!, entrance === 'reveal')
+  }, [entrance])
   return (
-    <section ref={hero} className="hero" lang="en" aria-label="Object detected">
+    <section
+      inert={blocked}
+      ref={hero}
+      className="hero"
+      lang="en"
+      aria-label="Object detected"
+    >
       <Header />
       <h1 aria-label="System Error">
         <Word name="SYSTEM" />
         <Word name="ERROR" />
       </h1>
       <div className="stage">
-        <Stage />
+        <Stage resources={resources} />
       </div>
       <div className="readout rail left" aria-hidden="true" />
       <div className="readout rail right" aria-hidden="true" />

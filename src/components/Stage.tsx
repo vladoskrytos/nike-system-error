@@ -1,23 +1,32 @@
+import type { BootResources } from '../store/boot'
 import { Canvas } from '@react-three/fiber'
 import { Component, Suspense, useState, useEffect, type ReactNode } from 'react'
 import { Studio } from '../scenes/Studio'
 import { profiles, SceneContext } from '../store/scene'
 
-function Failure() {
+function Failure({ resources }: { resources: BootResources }) {
+  useEffect(resources.fail, [resources])
   return (
-    <p role="alert">
+    <p lang="ru" role="alert">
       Не удалось открыть 3D-сцену. Проверьте поддержку WebGL 2 и загрузку
       модели. <a href="./">Повторить</a>
     </p>
   )
 }
-class Boundary extends Component<{ children: ReactNode }> {
+class Boundary extends Component<{
+  children: ReactNode
+  resources: BootResources
+}> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
-    return this.state.failed ? <Failure /> : this.props.children
+    return this.state.failed ? (
+      <Failure resources={this.props.resources} />
+    ) : (
+      this.props.children
+    )
   }
 }
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -34,7 +43,7 @@ function supportsWebGL() {
   }
 }
 const supported = supportsWebGL()
-export function Stage() {
+export function Stage({ resources }: { resources: BootResources }) {
   const [lost, setLost] = useState(false)
   const [active, setActive] = useState(!document.hidden)
   const [reduced, setReduced] = useState(motion.matches)
@@ -48,26 +57,27 @@ export function Stage() {
       motion.removeEventListener('change', change)
     }
   }, [])
-  if (lost || !supported) return <Failure />
+  if (lost || !supported) return <Failure resources={resources} />
   return (
-    <Boundary>
+    <Boundary resources={resources}>
       <Canvas
         camera={{ position: [0, 0, 7], fov: 30, near: 0.1, far: 30 }}
         dpr={[1, profile.dpr]}
         gl={{ antialias: profile.antialias, alpha: true }}
-        onCreated={({ gl }) =>
+        onCreated={({ gl }) => {
+          resources.engine()
           gl.domElement.addEventListener(
             'webglcontextlost',
             () => setLost(true),
             { once: true },
           )
-        }
+        }}
         frameloop={!active ? 'never' : reduced ? 'demand' : 'always'}
-        fallback={<Failure />}
+        fallback="WebGL 2 недоступен"
       >
         <SceneContext.Provider value={{ profile, reduced, active }}>
           <Suspense fallback={null}>
-            <Studio />
+            <Studio resources={resources} />
           </Suspense>
         </SceneContext.Provider>
       </Canvas>
