@@ -1,4 +1,5 @@
 import { useRealityCorrupted } from './RealityCorrupted'
+import { useMaterialLab } from '../hooks/useMaterialLab'
 import { scanner, scanUniforms } from '../materials/scanner'
 import { useAnalysis } from '../hooks/useAnalysis'
 import indexUrl from './scan-index.bin?url'
@@ -99,6 +100,7 @@ function Shoe({ resources }: { resources: BootResources }) {
     scale * model.length,
     applyCorruption,
   )
+  useMaterialLab(ref, model, overlay)
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>
       <group ref={ref} rotation={[0.07, 0.11, 0]}>
@@ -123,7 +125,7 @@ export function Studio({ resources }: { resources: BootResources }) {
   return (
     <>
       <primitive object={map} attach="environment" />
-      <directionalLight position={[-3, 5, 4]} intensity={0.4} />
+      <directionalLight name="Key" position={[-3, 5, 4]} intensity={0.4} />
       <directionalLight position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
       <Shoe resources={resources} />
     </>

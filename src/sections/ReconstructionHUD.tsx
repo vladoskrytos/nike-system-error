@@ -75,7 +75,7 @@ export function reconstructionDisplay() {
     reducedBefore = reduced
     previous = r
     const alpha = ease(r, 0.02, 0.095)
-    root.style.opacity = String(alpha)
+    root.style.setProperty('--rebuild-alpha', String(alpha))
     root.setAttribute('aria-hidden', String(alpha < 0.1))
     root.style.setProperty(
       '--arrival',

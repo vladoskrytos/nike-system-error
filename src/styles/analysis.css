@@ -15,7 +15,7 @@ body #root {
   height: 100dvh;
 }
 .experience.active {
-  height: calc(100dvh + 1440svh);
+  height: calc(100dvh + 1600svh);
 }
 .experience .hero {
   position: fixed;

@@ -103,6 +103,7 @@ export function scanner(
   mesh.add(rig)
   return {
     rig,
+    wire,
     plane,
     dispose() {
       mesh.remove(rig)

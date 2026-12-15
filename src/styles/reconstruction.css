@@ -3,7 +3,7 @@
   inset: 0 var(--gutter);
   pointer-events: none;
   z-index: 3;
-  opacity: 0;
+  opacity: calc(var(--rebuild-alpha, 0) * var(--rebuild-visible, 1));
   --arrival: 0px;
   letter-spacing: 0.075em;
 }

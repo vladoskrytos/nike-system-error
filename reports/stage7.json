@@ -1,0 +1,106 @@
+{
+  "chrome": "159.0.8154.59",
+  "width": 1440,
+  "height": 900,
+  "textures": 1,
+  "glbs": 1,
+  "errors": [],
+  "samples": [
+    {
+      "n": 0,
+      "usedSize": 8111840,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    },
+    {
+      "n": 1,
+      "usedSize": 8210068,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    },
+    {
+      "n": 2,
+      "usedSize": 8272780,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    },
+    {
+      "n": 3,
+      "usedSize": 8284872,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    },
+    {
+      "n": 4,
+      "usedSize": 8303088,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    },
+    {
+      "n": 5,
+      "usedSize": 8311372,
+      "nodes": 384,
+      "jsEventListeners": 241,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 9,
+        "Program": 8,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 17
+      },
+      "same": true
+    }
+  ]
+}
