@@ -1,0 +1,98 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useContext, useEffect, useRef } from 'react'
+import { Group, MathUtils } from 'three'
+import { SceneContext } from '../store/scene'
+
+export function useInspection() {
+  const group = useRef<Group>(null)
+  const { gl, invalidate } = useThree()
+  const { reduced } = useContext(SceneContext)
+  const state = useRef({ pitch: 0, yaw: 0, x: 0, y: 0, t: 0 })
+  useEffect(() => {
+    const canvas = gl.domElement,
+      s = state.current
+    let id = -1,
+      x = 0,
+      y = 0
+    canvas.tabIndex = 0
+    canvas.setAttribute(
+      'aria-label',
+      'Вращение перетаскиванием или стрелками. Home возвращает исходный ракурс.',
+    )
+    function down(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0) return
+      id = e.pointerId
+      canvas.setPointerCapture(id)
+      x = e.clientX
+      y = e.clientY
+    }
+    function move(e: PointerEvent) {
+      if (id === e.pointerId) {
+        const scale =
+          5 / Math.max(320, Math.min(canvas.clientHeight, canvas.clientWidth))
+        s.yaw += (e.clientX - x) * scale
+        s.pitch = MathUtils.clamp(
+          s.pitch + (e.clientY - y) * scale,
+          -1.55,
+          1.55,
+        )
+        x = e.clientX
+        y = e.clientY
+      } else if (id === -1 && e.pointerType === 'mouse') {
+        s.x = e.offsetX / canvas.clientWidth - 0.5
+        s.y = e.offsetY / canvas.clientHeight - 0.5
+      }
+      invalidate()
+    }
+    function end(e: PointerEvent) {
+      if (e.pointerId === id) id = -1
+    }
+    function leave() {
+      s.x = s.y = 0
+      invalidate()
+    }
+    function reset() {
+      s.pitch = s.yaw = 0
+      leave()
+    }
+    function key(e: KeyboardEvent) {
+      if (e.key === 'Home') reset()
+      if (e.key === 'ArrowLeft') s.yaw -= 0.2
+      if (e.key === 'ArrowRight') s.yaw += 0.2
+      if (e.key === 'ArrowUp') s.pitch -= 0.2
+      if (e.key === 'ArrowDown') s.pitch += 0.2
+      s.pitch = MathUtils.clamp(s.pitch, -1.55, 1.55)
+      invalidate()
+    }
+    const controller = new AbortController(),
+      { signal } = controller
+    canvas.addEventListener('pointerdown', down, { signal })
+    canvas.addEventListener('pointermove', move, { signal })
+    canvas.addEventListener('lostpointercapture', end, { signal })
+    canvas.addEventListener('pointerleave', leave, { signal })
+    canvas.addEventListener('dblclick', reset, { signal })
+    canvas.addEventListener('keydown', key, { signal })
+    return () => controller.abort()
+  }, [gl, invalidate])
+  useFrame((_, dt) => {
+    const g = group.current,
+      s = state.current
+    if (!g) return
+    const step = Math.min(dt, 0.05)
+    s.t += step
+    const t = reduced ? 0 : s.t
+    const pitch = s.pitch + 0.07 + (reduced ? 0 : s.y * 0.18)
+    const yaw =
+      s.yaw + 0.11 + (reduced ? 0 : s.x * 0.32) + Math.sin(t * 0.54) * 0.04
+    const blend = reduced ? 1 : 1 - Math.exp(-10 * step)
+    g.rotation.x += (pitch - g.rotation.x) * blend
+    g.rotation.y += (yaw - g.rotation.y) * blend
+    // Pitch around the local axis so yaw never rolls the shoe vertically.
+    g.rotation.order = 'YXZ'
+    const endOn = Math.sin(g.rotation.y) ** 2
+    g.scale.setScalar(1 - 0.18 * endOn)
+    g.position.y = Math.sin(t * 1.1) * 0.054
+  })
+  return group
+}
+

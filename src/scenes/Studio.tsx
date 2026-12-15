@@ -1,0 +1,71 @@
+import { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
+import {
+  Box3,
+  Vector3,
+  Mesh,
+  MeshStandardMaterial,
+  BufferGeometry,
+} from 'three'
+import { useInspection } from '../hooks/useInspection'
+import { chrome } from '../materials/chrome'
+import { studioMap } from '../utils/studio'
+import { SceneContext } from '../store/scene'
+
+function Shoe() {
+  const { scene } = useGLTF(
+    import.meta.env.BASE_URL + 'models/air-tn.glb',
+    false,
+    true,
+  )
+  const ref = useInspection()
+  const { width, height } = useThree((s) => s.viewport)
+  const model = useMemo(() => {
+    const copy = scene.clone()
+    const mask = (
+      copy.getObjectByProperty('isMesh', true) as Mesh<
+        BufferGeometry,
+        MeshStandardMaterial
+      >
+    ).material.roughnessMap
+    if (!mask) throw new Error('Missing finish mask')
+    const surface = chrome(mask)
+    copy.traverse((node) => {
+      if ('isMesh' in node) Object.assign(node, { material: surface })
+    })
+    const bounds = new Box3().setFromObject(copy)
+    copy.position.sub(bounds.getCenter(new Vector3()))
+    return { copy, surface, length: bounds.getSize(new Vector3()).z }
+  }, [scene])
+  useEffect(() => () => model.surface.dispose(), [model])
+  const scale = Math.min(width * 0.76, height * 1.13) / model.length
+  return (
+    <group ref={ref} rotation={[0.07, 0.11, 0]}>
+      <group rotation={[0, 0, 0.23]} scale={scale}>
+        <group rotation={[0, Math.PI / 2, 0]}>
+          <primitive object={model.copy} dispose={null} />
+        </group>
+      </group>
+    </group>
+  )
+}
+
+export function Studio() {
+  const { profile } = useContext(SceneContext)
+  const scene = useThree((s) => s.scene)
+  useLayoutEffect(() => {
+    scene.environmentIntensity = 0.65
+  }, [scene])
+  const map = useMemo(() => studioMap(profile.radiance), [profile])
+  useEffect(() => () => map.dispose(), [map])
+  return (
+    <>
+      <color attach="background" args={['#080808']} />
+      <primitive object={map} attach="environment" />
+      <directionalLight position={[-3, 5, 4]} intensity={0.4} />
+      <directionalLight position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
+      <Shoe />
+    </>
+  )
+}
