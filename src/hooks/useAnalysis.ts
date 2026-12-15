@@ -69,12 +69,29 @@ export function useAnalysis(
           ))
     const p = Math.min(1, progress)
     // Remove subtraction noise at the exact 20%, 40% and 65% boundaries.
-    const collapse = Math.max(0, Math.round((progress - 1) * 1e7) / 1e7)
+    const collapse = MathUtils.clamp(
+      Math.round((progress - 1) * 1e7) / 1e7,
+      0,
+      1,
+    )
+    const restore = MathUtils.clamp(
+      Math.round((progress - 2) * 1e7) / 1e7,
+      0,
+      1,
+    )
     const mix = ease(p, 0, 0.14)
     const mobile = size.width <= size.height
     const pose = state.pose
     getPose(p, pose)
-    applyCorruption(collapse, step, pose, size.width, size.height, length)
+    applyCorruption(
+      collapse,
+      restore,
+      step,
+      pose,
+      size.width,
+      size.height,
+      length,
+    )
     const motion = reduced ? 0.14 : 1
     const zoom = reduced ? 0.24 : mobile ? 0.8 : 1
     state.angles.set(
@@ -93,7 +110,11 @@ export function useAnalysis(
       7 +
         (pose[1] - 7) * zoom +
         (mobile ? 1.1 * wideShot : 0) +
-        (reduced ? ease(collapse, 0.65, 0.95) * (mobile ? 3.5 : 2.55) : 0),
+        (reduced
+          ? ease(collapse, 0.65, 0.95) *
+            (1 - ease(restore, 0, 0.5)) *
+            (mobile ? 3.5 : 2.55)
+          : 0),
     )
     state.focus.set(
       pose[4] * length * zoom + (mobile ? 0.052 * wideShot * length : 0),

@@ -70,11 +70,15 @@ export function corruptionDisplay() {
   let previous = -1,
     stage = -1,
     reducedBefore = false
-  return (p: number, reduced: boolean) => {
-    if (previous === p && reducedBefore === reduced) return
+  let lastRestore = 0
+  return (p: number, reduced: boolean, restore: number) => {
+    restore = Math.min(restore, 0.065)
+    if (previous === p && reducedBefore === reduced && lastRestore === restore)
+      return
+    lastRestore = restore
     previous = p
     reducedBefore = reduced
-    const alpha = ease(p, 0.026, 0.097)
+    const alpha = ease(p, 0.026, 0.097) * (1 - ease(restore, 0, 0.065))
     root.style.opacity = String(alpha)
     if (alpha < 0.1 !== (root.getAttribute('aria-hidden') === 'true'))
       root.setAttribute('aria-hidden', String(alpha < 0.1))

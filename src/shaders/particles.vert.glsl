@@ -15,31 +15,43 @@ vec2 turn(vec2 p,float a){
   float co=cos(a),si=sin(a);
   return mat2(co,si,-si,co)*p;
 }
+#include <attraction>
 void main(){
-  float seed=damage(position);
-  float converted=toCloud(seed);
-  float collapse=clamp((uBreak-.65)/.35,0.,1.);
-  float delay=seed*.52+.08*aSeeds.x;
-  float travel=smoothstep(delay,delay+.4,collapse);
-  float flow=4.*travel*(1.-travel);
+  float opacity=1.;
+  float travel;
+  float converted;
+  float flow;
   float rnd=aSeeds.y;
-  vec3 p=position;
-  // A localized kick breaks up the conversion edge but resolves to the
-  // exact sampled coordinates at the end of the silhouette phase.
-  p+=normal*(converted*(1.-converted))*(.15+.28*aSeeds.z)*uMotion;
+  vec3 p;
   vec3 dest=aTarget;
-  float spin=uMotion*(.67+.34*seed);
-  vec2 start=turn(p.zy,spin*travel);
-  vec2 end=turn(dest.zy,-spin*(1.-travel));
-  p.zy=mix(start,end,travel);
-  p.x=mix(p.x,dest.x,travel);
-  if(flow>0.){
-    float curl=sin(9.*position.y+7.*position.z+travel*6.);
-    #ifndef COMPACT
-      curl+=.43*sin(19.*position.x-17.*position.y+travel*11.);
-    #endif
-    p+=uMotion*flow*(vec3(.16*curl,.18*cos(curl+position.z*5.),.43+.19*curl)
-        +.28*(aSeeds.xyz-.5));
+  if(uRestore>0.){
+    p=collectMatter(travel,opacity);
+    converted=1.;
+    flow=4.*travel*(1.-travel)*.4;
+  }else{
+    float seed=damage(position);
+    converted=toCloud(seed);
+    float collapse=clamp((uBreak-.65)/.35,0.,1.);
+    float delay=seed*.52+.08*aSeeds.x;
+    travel=smoothstep(delay,delay+.4,collapse);
+    flow=4.*travel*(1.-travel);
+    p=position;
+    // A localized kick breaks up the conversion edge but resolves to the
+    // exact sampled coordinates at the end of the silhouette phase.
+    p+=normal*(converted*(1.-converted))*(.15+.28*aSeeds.z)*uMotion;
+    float spin=uMotion*(.67+.34*seed);
+    vec2 start=turn(p.zy,spin*travel);
+    vec2 end=turn(dest.zy,-spin*(1.-travel));
+    p.zy=mix(start,end,travel);
+    p.x=mix(p.x,dest.x,travel);
+    if(flow>0.){
+      float curl=sin(9.*position.y+7.*position.z+travel*6.);
+      #ifndef COMPACT
+        curl+=.43*sin(19.*position.x-17.*position.y+travel*11.);
+      #endif
+      p+=uMotion*flow*(vec3(.16*curl,.18*cos(curl+position.z*5.),.43+.19*curl)
+          +.28*(aSeeds.xyz-.5));
+    }
   }
   vec4 view=modelViewMatrix*vec4(p,1.);
   vec4 clip=projectionMatrix*view;
@@ -69,9 +81,10 @@ void main(){
   float hue=mix(acid,max(1.-step(.38,aSeeds.z),plume),travel);
   vTint=mix(vec3(.82,.89,1.),vec3(.76,1.,.026),hue);
   float energy=mix(light*(.095+.905*front),shine,travel);
-  vAlpha=converted*min(1.,energy*(.64+rnd*1.41)+influence*.38);
+  vAlpha=opacity*converted*min(1.,energy*(.64+rnd*1.41)+influence*.38);
   float spark=pow(aSeeds.x,8.);
   float radius=(1.13+1.13*aSeeds.x+1.64*spark)*mix(1.03,1.37,travel);
+  if(uRestore>0.)radius*=.69+.31*opacity;
   vCore=.56+.16*spark;
   float diameter=clamp(radius*uPixelScale*7./max(2.,-view.z),1.,12.);
   #ifndef COMPACT

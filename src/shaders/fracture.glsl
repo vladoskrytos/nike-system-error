@@ -1,4 +1,5 @@
 uniform float uBreak;
+uniform float uRestore;
 uniform float uMotion;
 
 // Same continuous phase boundary for solid, wire and particles.

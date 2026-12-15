@@ -1,4 +1,4 @@
-if (uBreak>0.) {
+if (uBreak>0. && uRestore==0.) {
   float seed=damage(vLocal);
   float wire=toWire(seed);
   float row=gl_FragCoord.y/uFrameHeight;

@@ -1,3 +1,7 @@
+import { reconstructPose } from './MaterialReconstruction'
+import { reconstructionDisplay } from '../sections/ReconstructionHUD'
+import liquid from '../shaders/liquid.glsl?raw'
+import attraction from '../shaders/attraction.glsl?raw'
 import { useContext, useLayoutEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
@@ -54,7 +58,8 @@ export function useRealityCorrupted(
     const material = new ShaderMaterial({
       uniforms: values,
       defines: count <= budgets.medium ? { COMPACT: 1 } : {},
-      vertexShader: fracture + vertex,
+      vertexShader:
+        fracture + liquid + vertex.replace('#include <attraction>', attraction),
       fragmentShader: fragment,
       blending: AdditiveBlending,
       transparent: true,
@@ -82,6 +87,7 @@ export function useRealityCorrupted(
       aim: new Vector3(),
       input: new Vector3(),
       hud: null as ReturnType<typeof corruptionDisplay> | null,
+      restoreHUD: null as ReturnType<typeof reconstructionDisplay> | null,
     }
   }, [mesh, profile, surface, uniforms])
 
@@ -148,6 +154,7 @@ export function useRealityCorrupted(
 
   return function apply(
     p: number,
+    restore: number,
     dt: number,
     pose: number[],
     w: number,
@@ -156,15 +163,18 @@ export function useRealityCorrupted(
   ) {
     const { points, values, aim, input, count } = cloud
     if (p === 0 && uniforms.uBreak.value === 0) return
+    uniforms.uRestore.value = restore
     uniforms.uBreak.value = p
     uniforms.uMotion.value = reduced ? 0 : 1
     uniforms.uFrameHeight.value = gl.domElement.height
     overlay.plane.visible = p === 0
     if (p > 0) overlay.rig.visible = p > 0.2 && p < 0.65
-    surface.visible = p < 0.65
-    points.visible = p > 0.4
+    surface.visible = p < 0.65 || restore > 0.5
+    points.visible = p > 0.4 && restore < 0.8
     cloud.hud ??= corruptionDisplay()
-    cloud.hud(p, reduced)
+    cloud.hud(p, reduced, restore)
+    cloud.restoreHUD ??= reconstructionDisplay()
+    cloud.restoreHUD(restore, reduced)
     if (!points.visible) {
       aim.set(0, 0, 0)
       input.set(0, 0, 0)
@@ -177,6 +187,7 @@ export function useRealityCorrupted(
     else if (input.distanceToSquared(aim) < 1e-8) input.copy(aim)
     values.uPointer.value.copy(input)
     if (reduced) values.uPointer.value.z *= 0.45
+    values.uPointer.value.z *= 1 - ease(restore, 0.35, 0.5)
     values.uViewport.value.set(w, h)
     const resolution = Math.max(0.55, (length * h) / 2600)
     values.uPixelScale.value =
@@ -184,7 +195,9 @@ export function useRealityCorrupted(
       gl.getPixelRatio()
     const frame = ease(p, 0, 0.33),
       burst = ease(p, 0.65, 1),
-      parallax = reduced ? 0 : input.z * ease(p, 0.42, 0.64)
+      parallax = reduced
+        ? 0
+        : input.z * ease(p, 0.42, 0.64) * (1 - ease(restore, 0.35, 0.5))
     const mobile = w <= h
     pose[1] =
       MathUtils.lerp(pose[1], mobile ? 6.8 : 6.16, frame) +
@@ -204,5 +217,6 @@ export function useRealityCorrupted(
     pose[8] =
       MathUtils.lerp(pose[8], mobile ? 0.21 : 0.056, frame) +
       burst * (mobile ? 0.72 : -0.13)
+    reconstructPose(pose, restore, mobile)
   }
 }
