@@ -70,7 +70,7 @@ export function makeDisplay() {
     previousHeight = 0,
     previousFault = false
   return function draw(
-    p: number,
+    progress: number,
     mesh: Mesh,
     camera: Camera,
     w: number,
@@ -80,14 +80,15 @@ export function makeDisplay() {
   ) {
     if (
       reduced === wasReduced &&
-      last === p &&
+      last === progress &&
       w === previousWidth &&
       h === previousHeight &&
       fault === previousFault
     )
       return
     wasReduced = reduced
-    last = p
+    last = progress
+    const p = Math.min(1, progress)
     previousWidth = w
     previousHeight = h
     previousFault = fault
@@ -97,9 +98,11 @@ export function makeDisplay() {
     hero.style.setProperty('--title', String(1 - ease(p, 0.025, 0.11)))
     hero.style.setProperty('--home', String(1 - ease(p, 0, 0.082)))
     hero.toggleAttribute('data-scanning', p > 0)
-    root.setAttribute('aria-hidden', String(p < 0.09))
-    root.style.opacity = String(ease(p, 0.07, 0.155))
-    if (p === 0) return
+    root.setAttribute('aria-hidden', String(p < 0.09 || progress > 1.05))
+    root.style.opacity = String(
+      ease(p, 0.07, 0.155) * (1 - ease(progress, 1, 1.065)),
+    )
+    if (progress > 1.065) return
     const detail = ease(p, 0.16, 0.3) * (1 - ease(p, 0.745, 0.89))
     root.style.setProperty(
       '--heading',

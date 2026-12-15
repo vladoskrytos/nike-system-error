@@ -1,3 +1,4 @@
+import fracture from '../shaders/fracture.glsl?raw'
 import {
   BufferGeometry,
   BufferAttribute,
@@ -12,6 +13,9 @@ import planeFragment from '../shaders/plane.glsl?raw'
 
 export const scanUniforms = () => ({
   uSweep: { value: 1.07 },
+  uBreak: { value: 0 },
+  uMotion: { value: 1 },
+  uFrameHeight: { value: 1 },
   uStrength: { value: 0 },
   uFault: { value: 0 },
 })
@@ -58,19 +62,36 @@ export function scanner(
     new ShaderMaterial({
       ...common,
       wireframe: true,
-      vertexShader: `
+      vertexShader:
+        fracture +
+        `
+    varying vec3 vLocal;
     uniform float uSweep;
     varying float vDelta;
     void main(){
       vDelta=dot(position,vec3(.16,.04,1.))-uSweep;
-      vec4 view=modelViewMatrix*vec4(position,1.);
+      vLocal=position;
+      vec4 view=modelViewMatrix*vec4(fracture(position),1.);
       view.z+=.023;
       gl_Position=projectionMatrix*view;
     }`,
-      fragmentShader: `
+      fragmentShader:
+        fracture +
+        `
+    varying vec3 vLocal;
     varying float vDelta;
     uniform float uStrength;
     void main(){
+      if(uBreak>0.){
+        float region=damage(vLocal);
+        float reveal=toWire(region);
+        float fading=1.-toCloud(region);
+        float stripe=.5+.5*sin(vLocal.z*6.+vLocal.y*11.+uBreak*21.);
+        float edge=4.*reveal*(1.-reveal);
+        vec3 tone=mix(vec3(.69,.78,.9),vec3(.69,1.,.04),max(edge,smoothstep(.57,.84,stripe)));
+        gl_FragColor=vec4(tone,reveal*fading*(.32+.25*edge));
+        return;
+      }
       float weight=smoothstep(-.05,.03,vDelta)*(1.-smoothstep(.1,.36,vDelta));
       gl_FragColor=vec4(.54,1.,.025,weight*.47*uStrength);
     }`,
@@ -81,6 +102,7 @@ export function scanner(
   mesh.add(rig)
   return {
     rig,
+    plane,
     dispose() {
       mesh.remove(rig)
       topology.deleteAttribute('position')

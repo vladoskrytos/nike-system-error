@@ -13,7 +13,8 @@ export function connectScroll(hero: HTMLElement) {
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add(tick)
   const sync = (self: ScrollTrigger) => {
-    analysis.target = self.progress
+    // The original 480svh and the next 480svh have independent unit intervals.
+    analysis.target = self.progress * 2
     analysis.invalidate()
   }
   const trigger = ScrollTrigger.create({

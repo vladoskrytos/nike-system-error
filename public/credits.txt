@@ -5,3 +5,4 @@ Creative Commons Attribution 4.0 International https://creativecommons.org/licen
 Retrieved via Objaverse https://huggingface.co/datasets/allenai/objaverse
 Changes to display copy: welded seams, removed isolated fragments, smoothed positions and normals, baked occlusion, replaced textured material with chrome, centered and scaled.
 Analysis overlay uses a simplified triangle index derived from the same model for transient wireframe rendering.
+Reality Corrupted samples the same mesh surface for its procedural particle effect and reuses the derived wireframe.

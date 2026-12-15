@@ -1,0 +1,658 @@
+{
+  "date": "2026-12-15",
+  "section": "04 / 07 — REALITY CORRUPTED",
+  "stage": 5,
+  "environment": {
+    "build": "Vite production (local preview)",
+    "browser": "Chrome 159.0.8154.59 headless",
+    "renderer": "ANGLE NVIDIA GeForce GTX 1660 Ti Direct3D11",
+    "operatingSystem": "Windows",
+    "note": "All profiles used the same desktop GPU. The LOW test overrode the core count exposed to the page. These are not measurements on mobile hardware."
+  },
+  "methodology": "One preliminary 2.4 s scroll followed by reverse and forward sweeps of approximately 4.2 s each. FPS counts animation frame intervals with WebGL draw submissions, divided by elapsed time. p50, p95 and max refer to requestAnimationFrame intervals in milliseconds. draws is the maximum draw count per interval, over50 counts intervals above 50.1 ms.",
+  "results": [
+    {
+      "profile": "ULTRA",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "drawingBuffer": [
+        1920,
+        1080
+      ],
+      "touchEmulation": false,
+      "hardwareConcurrency": 12,
+      "particles": 100000,
+      "initialPass": {
+        "points": 100000,
+        "ms": 2400,
+        "frames": 392,
+        "draws": 3,
+        "fps": 163.33,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 24.2,
+        "over50": 0
+      },
+      "reverse": {
+        "points": 100000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.2,
+        "over50": 0
+      },
+      "forward": {
+        "points": 100000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      }
+    },
+    {
+      "profile": "HIGH",
+      "viewport": [
+        1440,
+        900
+      ],
+      "drawingBuffer": [
+        1440,
+        900
+      ],
+      "touchEmulation": false,
+      "hardwareConcurrency": 12,
+      "particles": 50000,
+      "initialPass": {
+        "points": 50000,
+        "ms": 2406,
+        "frames": 397,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      },
+      "reverse": {
+        "points": 50000,
+        "ms": 4206,
+        "frames": 693,
+        "draws": 3,
+        "fps": 164.77,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 11.9,
+        "over50": 0
+      },
+      "forward": {
+        "points": 50000,
+        "ms": 4206,
+        "frames": 692,
+        "draws": 3,
+        "fps": 164.52,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 18.2,
+        "over50": 0
+      }
+    },
+    {
+      "profile": "MEDIUM",
+      "viewport": [
+        390,
+        844
+      ],
+      "drawingBuffer": [
+        487,
+        1055
+      ],
+      "touchEmulation": true,
+      "hardwareConcurrency": 12,
+      "particles": 20000,
+      "initialPass": {
+        "points": 20000,
+        "ms": 2406,
+        "frames": 397,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.1,
+        "max": 6.2,
+        "over50": 0
+      },
+      "reverse": {
+        "points": 20000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      },
+      "forward": {
+        "points": 20000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      }
+    },
+    {
+      "profile": "LOW",
+      "viewport": [
+        390,
+        844
+      ],
+      "drawingBuffer": [
+        487,
+        1055
+      ],
+      "touchEmulation": true,
+      "hardwareConcurrency": 2,
+      "particles": 8000,
+      "initialPass": {
+        "points": 8000,
+        "ms": 2406,
+        "frames": 397,
+        "draws": 3,
+        "fps": 165,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.2,
+        "over50": 0
+      },
+      "reverse": {
+        "points": 8000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      },
+      "forward": {
+        "points": 8000,
+        "ms": 4206,
+        "frames": 694,
+        "draws": 3,
+        "fps": 165.01,
+        "p50": 6.1,
+        "p95": 6.2,
+        "max": 6.3,
+        "over50": 0
+      }
+    }
+  ],
+  "memoryMethod": "Separate 1440x900 HIGH run. Each cycle includes reverse and forward scroll. Chrome DevTools Protocol forced GC before each sample. Heap and backing storage are bytes. tally measures WebGL creations minus explicit deletions. The measurements do not represent total GPU or process memory.",
+  "memory": [
+    {
+      "cycles": 0,
+      "usedSize": 7561596,
+      "backingStorageSize": 20336102,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 1,
+      "usedSize": 7664736,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 2,
+      "usedSize": 7700388,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 3,
+      "usedSize": 7709936,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 4,
+      "usedSize": 7714772,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 5,
+      "usedSize": 7717732,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    },
+    {
+      "cycles": 6,
+      "usedSize": 7717872,
+      "backingStorageSize": 20336109,
+      "nodes": 215,
+      "jsEventListeners": 233,
+      "tally": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 0,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "created": {
+        "Buffer": 48,
+        "Texture": 8,
+        "Program": 6,
+        "Shader": 12,
+        "Framebuffer": 5,
+        "Renderbuffer": 0,
+        "VertexArray": 15
+      },
+      "deleted": {
+        "Buffer": 0,
+        "Texture": 0,
+        "Program": 0,
+        "Shader": 12,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "VertexArray": 0
+      }
+    }
+  ],
+  "surfaceExperiment": {
+    "positions": 201591,
+    "triangles": 249935,
+    "requested": 50000,
+    "uniqueRounded": [
+      39559,
+      50000,
+      50000
+    ],
+    "methodOrder": [
+      "random vertices",
+      "area weighted random",
+      "area weighted golden ratio"
+    ],
+    "coveragePercent": [
+      98.29,
+      99.64,
+      99.7
+    ],
+    "deviationPercent": [
+      4.32,
+      1.09,
+      0.24
+    ],
+    "note": "Local coordinates rounded to five decimals. Coverage uses the number of occupied YZ grid cells relative to a 500000 point reference. Deviation is total variation of the histogram in 32 bins along Z."
+  },
+  "recheck": {
+    "date": "2026-12-16",
+    "script": "index-BLrwYDVr.js",
+    "profile": "HIGH",
+    "particles": 50000,
+    "viewport": [
+      1440,
+      900
+    ],
+    "initialPass": {
+      "points": 50000,
+      "ms": 2406,
+      "frames": 394,
+      "draws": 3,
+      "fps": 163.76,
+      "p50": 6.1,
+      "p95": 6.1,
+      "max": 24.2,
+      "over50": 0
+    },
+    "forward": {
+      "points": 50000,
+      "ms": 4206,
+      "frames": 694,
+      "draws": 3,
+      "fps": 165.01,
+      "p50": 6.1,
+      "p95": 6.2,
+      "max": 6.3,
+      "over50": 0
+    },
+    "reverse": {
+      "points": 50000,
+      "ms": 4206,
+      "frames": 694,
+      "draws": 3,
+      "fps": 165.01,
+      "p50": 6.1,
+      "p95": 6.2,
+      "max": 6.2,
+      "over50": 0
+    },
+    "wheelMethod": "Chrome wheel input, recorded after Lenis settling. Match compares scroll position, visible phase, integrity, uBreak, uPointer and the model-view and projection matrices sent to WebGL.",
+    "wheel": [
+      {
+        "position": 0,
+        "reverse": false,
+        "y": 4320,
+        "integrity": "100%",
+        "progress": 0,
+        "match": null
+      },
+      {
+        "position": 0.16,
+        "reverse": false,
+        "y": 5011,
+        "integrity": "84%",
+        "progress": 0.1599537,
+        "match": null
+      },
+      {
+        "position": 0.295,
+        "reverse": false,
+        "y": 5594,
+        "integrity": "71%",
+        "progress": 0.2949074,
+        "match": null
+      },
+      {
+        "position": 0.397,
+        "reverse": false,
+        "y": 6035,
+        "integrity": "60%",
+        "progress": 0.3969907,
+        "match": null
+      },
+      {
+        "position": 0.51,
+        "reverse": false,
+        "y": 6523,
+        "integrity": "49%",
+        "progress": 0.5099537,
+        "match": null
+      },
+      {
+        "position": 0.65,
+        "reverse": false,
+        "y": 7128,
+        "integrity": "35%",
+        "progress": 0.65,
+        "match": null
+      },
+      {
+        "position": 0.81,
+        "reverse": false,
+        "y": 7819,
+        "integrity": "19%",
+        "progress": 0.8099537,
+        "match": null
+      },
+      {
+        "position": 1,
+        "reverse": false,
+        "y": 8640,
+        "integrity": "0%",
+        "progress": 1,
+        "match": null
+      },
+      {
+        "position": 0.81,
+        "reverse": true,
+        "y": 7819,
+        "integrity": "19%",
+        "progress": 0.8099537,
+        "match": true
+      },
+      {
+        "position": 0.65,
+        "reverse": true,
+        "y": 7128,
+        "integrity": "35%",
+        "progress": 0.65,
+        "match": true
+      },
+      {
+        "position": 0.51,
+        "reverse": true,
+        "y": 6523,
+        "integrity": "49%",
+        "progress": 0.5099537,
+        "match": true
+      },
+      {
+        "position": 0.397,
+        "reverse": true,
+        "y": 6035,
+        "integrity": "60%",
+        "progress": 0.3969907,
+        "match": true
+      },
+      {
+        "position": 0.295,
+        "reverse": true,
+        "y": 5594,
+        "integrity": "71%",
+        "progress": 0.2949074,
+        "match": true
+      },
+      {
+        "position": 0.16,
+        "reverse": true,
+        "y": 5011,
+        "integrity": "84%",
+        "progress": 0.1599537,
+        "match": true
+      },
+      {
+        "position": 0,
+        "reverse": true,
+        "y": 4320,
+        "integrity": "100%",
+        "progress": 0,
+        "match": true
+      }
+    ],
+    "frameComparison": {
+      "width": 1440,
+      "height": 900,
+      "progress": 0.65,
+      "absoluteChannelScale": 255,
+      "static": {
+        "changedPixels": 65,
+        "maximumDelta": 1
+      },
+      "reverse": {
+        "changedPixels": 66,
+        "maximumDelta": 1
+      },
+      "cursorReleased": {
+        "changedPixels": 57,
+        "maximumDelta": 1
+      },
+      "rapidReversal": {
+        "changedPixels": 49,
+        "maximumDelta": 1
+      }
+    }
+  }
+}

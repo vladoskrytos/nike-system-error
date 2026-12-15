@@ -1,3 +1,4 @@
+import { useRealityCorrupted } from './RealityCorrupted'
 import { scanner, scanUniforms } from '../materials/scanner'
 import { useAnalysis } from '../hooks/useAnalysis'
 import indexUrl from './scan-index.bin?url'
@@ -84,12 +85,19 @@ function Shoe({ resources }: { resources: BootResources }) {
   const scale =
     Math.min(width * (width < height ? 0.9 : 0.59), height * 0.76) /
     model.length
+  const applyCorruption = useRealityCorrupted(
+    model.mesh,
+    model.surface,
+    overlay,
+    model.uniforms,
+  )
   useAnalysis(
     ref,
     model.mesh,
     overlay.rig,
     model.uniforms,
     scale * model.length,
+    applyCorruption,
   )
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>

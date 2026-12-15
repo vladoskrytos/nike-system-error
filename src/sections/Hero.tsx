@@ -1,3 +1,4 @@
+import { CorruptionHUD } from './CorruptionHUD'
 import { connectScroll } from '../animations/scroll'
 import { Analysis } from './Analysis'
 import type { BootResources, Entrance } from '../store/boot'
@@ -139,6 +140,7 @@ export function Hero({
         <Telemetry />
       </div>
       <Analysis />
+      <CorruptionHUD />
     </section>
   )
 }

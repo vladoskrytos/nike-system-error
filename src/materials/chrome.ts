@@ -1,3 +1,5 @@
+import fracture from '../shaders/fracture.glsl?raw'
+import breakup from '../shaders/breakup.glsl?raw'
 import { MeshStandardMaterial, type Texture } from 'three'
 import polish from '../shaders/polish.glsl?raw'
 import scan from '../shaders/scan.glsl?raw'
@@ -15,13 +17,20 @@ export function chrome(mask: Texture, uniforms: ScanUniforms) {
   metal.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     const inputs =
-      'varying vec3 vLocal; uniform float uSweep, uStrength, uFault;\n'
+      fracture +
+      'varying vec3 vLocal; uniform float uSweep, uStrength, uFault, uFrameHeight;\n'
     shader.vertexShader =
       inputs +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
+      transformed=fracture(transformed);
       #include <project_vertex>
+      if(uBreak>0. && uMotion>0.){
+        float stripe=sin(gl_Position.y/gl_Position.w*79.+uBreak*89.);
+        float kick=smoothstep(.91,.97,stripe)*smoothstep(.028,.155,uBreak)*(1.-smoothstep(.18,.28,uBreak));
+        gl_Position.x+=kick*.028*gl_Position.w;
+      }
       vLocal=position;
       if(uFault>0.0){
         float row=gl_Position.y/gl_Position.w;
@@ -35,7 +44,7 @@ export function chrome(mask: Texture, uniforms: ScanUniforms) {
         .replace('#include <roughnessmap_fragment>', polish)
         .replace(
           '#include <colorspace_fragment>',
-          '#include <colorspace_fragment>\n' + scan,
+          '#include <colorspace_fragment>\n' + scan + breakup,
         )
   }
   return metal

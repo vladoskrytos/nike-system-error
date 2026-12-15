@@ -25,6 +25,9 @@ export function useAnalysis(
   rig: Group,
   uniforms: ScanUniforms,
   length: number,
+  applyCorruption: ReturnType<
+    typeof import('../scenes/RealityCorrupted').useRealityCorrupted
+  >,
 ) {
   const { reduced } = useContext(SceneContext)
   const invalidate = useThree((s) => s.invalidate)
@@ -55,7 +58,7 @@ export function useAnalysis(
     const step = Math.min(0.05, dt)
     // Bound jumps from fast wheel gestures, Home/End and native touch scrolling.
     const delta = goal - prev
-    const p = (analysis.progress =
+    const progress = (analysis.progress =
       reduced || Math.abs(delta) < 0.00015
         ? goal
         : prev +
@@ -64,10 +67,14 @@ export function useAnalysis(
             -step * 0.78,
             step * 0.78,
           ))
+    const p = Math.min(1, progress)
+    // Remove subtraction noise at the exact 20%, 40% and 65% boundaries.
+    const collapse = Math.max(0, Math.round((progress - 1) * 1e7) / 1e7)
     const mix = ease(p, 0, 0.14)
     const mobile = size.width <= size.height
     const pose = state.pose
     getPose(p, pose)
+    applyCorruption(collapse, step, pose, size.width, size.height, length)
     const motion = reduced ? 0.14 : 1
     const zoom = reduced ? 0.24 : mobile ? 0.8 : 1
     state.angles.set(
@@ -83,7 +90,10 @@ export function useAnalysis(
     camera.position.set(
       pose[2] * motion,
       pose[3] * motion,
-      7 + (pose[1] - 7) * zoom + (mobile ? 1.1 * wideShot : 0),
+      7 +
+        (pose[1] - 7) * zoom +
+        (mobile ? 1.1 * wideShot : 0) +
+        (reduced ? ease(collapse, 0.65, 0.95) * (mobile ? 3.5 : 2.55) : 0),
     )
     state.focus.set(
       pose[4] * length * zoom + (mobile ? 0.052 * wideShot * length : 0),
@@ -97,15 +107,15 @@ export function useAnalysis(
     const strength = ease(scan, 0, 0.085) * (1 - ease(scan, 0.93, 1))
     uniforms.uStrength.value = strength * (reduced ? 0.65 : 1)
     uniforms.uSweep.value = 1.07 - 2.14 * scan
-    rig.visible = strength > 0.001
+    if (!collapse) rig.visible = strength > 0.001
     if (prev < 0.937 && p >= 0.937 && !reduced) state.burst = 0.26
-    if (p < 0.922 || reduced) state.burst = 0
+    if (p < 0.922 || reduced || collapse > 0) state.burst = 0
     state.burst = Math.max(0, state.burst - step)
     uniforms.uFault.value =
       Math.sin(state.burst * 12) * (0.7 + 0.3 * Math.cos(state.burst * 61))
     display.current ??= makeDisplay()
     display.current(
-      p,
+      progress,
       mesh,
       camera,
       size.width,
