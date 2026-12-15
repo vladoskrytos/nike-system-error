@@ -1,3 +1,5 @@
+import { connectScroll } from '../animations/scroll'
+import { Analysis } from './Analysis'
 import type { BootResources, Entrance } from '../store/boot'
 import { useLayoutEffect, useRef } from 'react'
 import { Stage } from '../components/Stage'
@@ -107,6 +109,9 @@ export function Hero({
 }) {
   const hero = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
+    if (!blocked) return connectScroll(hero.current!)
+  }, [blocked])
+  useLayoutEffect(() => {
     if (entrance === 'reveal' || entrance === 'instant')
       return animateHero(hero.current!, entrance === 'reveal')
   }, [entrance])
@@ -118,7 +123,9 @@ export function Hero({
       lang="en"
       aria-label="Object detected"
     >
-      <Header />
+      <div className="hero-ui">
+        <Header />
+      </div>
       <h1 aria-label="System Error">
         <Word name="SYSTEM" />
         <Word name="ERROR" />
@@ -126,9 +133,12 @@ export function Hero({
       <div className="stage">
         <Stage resources={resources} />
       </div>
-      <div className="readout rail left" aria-hidden="true" />
-      <div className="readout rail right" aria-hidden="true" />
-      <Telemetry />
+      <div className="hero-ui">
+        <div className="readout rail left" aria-hidden="true" />
+        <div className="readout rail right" aria-hidden="true" />
+        <Telemetry />
+      </div>
+      <Analysis />
     </section>
   )
 }

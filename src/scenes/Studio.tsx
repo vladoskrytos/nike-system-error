@@ -1,3 +1,7 @@
+import { scanner, scanUniforms } from '../materials/scanner'
+import { useAnalysis } from '../hooks/useAnalysis'
+import indexUrl from './scan-index.bin?url'
+import { FileLoader } from 'three'
 import { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -22,8 +26,15 @@ function Shoe({ resources }: { resources: BootResources }) {
     (loader) => loader.setMeshoptDecoder(MeshoptDecoder),
     resources.bytes,
   )
+  const indices = useLoader(FileLoader, indexUrl, (loader) =>
+    loader.setResponseType('arraybuffer'),
+  ) as ArrayBuffer
+  const { profile } = useContext(SceneContext)
   const ref = useInspection()
-  const { width, height } = useThree((s) => s.viewport)
+  const size = useThree((s) => s.size)
+  // Keep the frame of reference independent of the moving camera.
+  const height = 14 * Math.tan(Math.PI / 12),
+    width = (height * size.width) / size.height
   const model = useMemo(() => {
     const copy = scene.clone()
     const mask = (
@@ -33,13 +44,20 @@ function Shoe({ resources }: { resources: BootResources }) {
       >
     ).material.roughnessMap
     if (!mask) throw new Error('Missing finish mask')
-    const surface = chrome(mask)
+    const uniforms = scanUniforms()
+    const surface = chrome(mask, uniforms)
     copy.traverse((node) => {
       if ('isMesh' in node) Object.assign(node, { material: surface })
     })
     const bounds = new Box3().setFromObject(copy)
     copy.position.sub(bounds.getCenter(new Vector3()))
-    return { copy, surface, length: bounds.getSize(new Vector3()).z }
+    return {
+      copy,
+      surface,
+      uniforms,
+      mesh: copy.getObjectByProperty('isMesh', true) as Mesh,
+      length: bounds.getSize(new Vector3()).z,
+    }
   }, [scene])
   useLayoutEffect(() => {
     resources.decoded()
@@ -57,10 +75,22 @@ function Shoe({ resources }: { resources: BootResources }) {
       cancelAnimationFrame(frame)
     }
   }, [model, resources])
+  const overlay = useMemo(
+    () => scanner(model.mesh, indices, model.uniforms, profile.radiance <= 512),
+    [model, indices, profile],
+  )
+  useEffect(() => overlay.dispose, [overlay])
   useEffect(() => () => model.surface.dispose(), [model])
   const scale =
     Math.min(width * (width < height ? 0.9 : 0.59), height * 0.76) /
     model.length
+  useAnalysis(
+    ref,
+    model.mesh,
+    overlay.rig,
+    model.uniforms,
+    scale * model.length,
+  )
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>
       <group ref={ref} rotation={[0.07, 0.11, 0]}>

@@ -1,3 +1,4 @@
+import { analysis } from '../store/analysis'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useContext, useEffect, useRef } from 'react'
 import { Group, MathUtils } from 'three'
@@ -7,7 +8,15 @@ export function useInspection() {
   const group = useRef<Group>(null)
   const { gl, invalidate } = useThree()
   const { reduced } = useContext(SceneContext)
-  const state = useRef({ pitch: 0, yaw: 0, x: 0, y: 0, t: 0 })
+  const state = useRef({
+    pitch: 0,
+    yaw: 0,
+    x: 0,
+    y: 0,
+    t: 0,
+    rx: 0.07,
+    ry: 0.11,
+  })
   useEffect(() => {
     const canvas = gl.domElement,
       s = state.current
@@ -20,13 +29,23 @@ export function useInspection() {
       'Вращение перетаскиванием или стрелками. Home возвращает исходный ракурс.',
     )
     function down(e: PointerEvent) {
-      if (!e.isPrimary || e.button !== 0) return
+      if (
+        analysis.target ||
+        analysis.progress ||
+        !e.isPrimary ||
+        e.button !== 0
+      )
+        return
       id = e.pointerId
       canvas.setPointerCapture(id)
       x = e.clientX
       y = e.clientY
     }
     function move(e: PointerEvent) {
+      if (analysis.target || analysis.progress) {
+        id = -1
+        return
+      }
       if (id === e.pointerId) {
         const scale =
           5 / Math.max(320, Math.min(canvas.clientHeight, canvas.clientWidth))
@@ -56,7 +75,9 @@ export function useInspection() {
       leave()
     }
     function key(e: KeyboardEvent) {
+      if (analysis.target || analysis.progress) return
       if (e.key === 'Home') reset()
+      if (e.key.startsWith('Arrow')) e.preventDefault()
       if (e.key === 'ArrowLeft') s.yaw -= 0.2
       if (e.key === 'ArrowRight') s.yaw += 0.2
       if (e.key === 'ArrowUp') s.pitch -= 0.2
@@ -85,14 +106,13 @@ export function useInspection() {
     const yaw =
       s.yaw + 0.11 + (reduced ? 0 : s.x * 0.32) + Math.sin(t * 0.54) * 0.04
     const blend = reduced ? 1 : 1 - Math.exp(-10 * step)
-    g.rotation.x += (pitch - g.rotation.x) * blend
-    g.rotation.y += (yaw - g.rotation.y) * blend
+    s.rx += (pitch - s.rx) * blend
+    s.ry += (yaw - s.ry) * blend
     // Pitch around the local axis so yaw never rolls the shoe vertically.
-    g.rotation.order = 'YXZ'
+    g.rotation.set(s.rx, s.ry, 0, 'YXZ')
     const endOn = Math.sin(g.rotation.y) ** 2
     g.scale.setScalar(1 - 0.18 * endOn)
     g.position.y = Math.sin(t * 1.1) * 0.054
-  })
+  }, -1)
   return group
 }
-
