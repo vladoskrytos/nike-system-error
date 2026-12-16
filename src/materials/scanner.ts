@@ -14,6 +14,7 @@ import planeFragment from '../shaders/plane.glsl?raw'
 export const scanUniforms = () => ({
   uSweep: { value: 1.07 },
   uBreak: { value: 0 },
+  uReveal: { value: 0 },
   uRestore: { value: 0 },
   uMotion: { value: 1 },
   uFrameHeight: { value: 1 },

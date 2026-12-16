@@ -91,6 +91,7 @@ export function useInspection() {
     canvas.addEventListener('pointermove', move, { signal })
     canvas.addEventListener('lostpointercapture', end, { signal })
     canvas.addEventListener('pointerleave', leave, { signal })
+    canvas.addEventListener('resetview', reset, { signal })
     canvas.addEventListener('dblclick', reset, { signal })
     canvas.addEventListener('keydown', key, { signal })
     return () => controller.abort()

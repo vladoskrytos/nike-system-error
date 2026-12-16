@@ -13,8 +13,8 @@ export function connectScroll(hero: HTMLElement) {
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add(tick)
   const sync = (self: ScrollTrigger) => {
-    // Keep the first three 480svh tracks intact. The lab adds 160svh.
-    analysis.target = self.progress * (3 + 1 / 3)
+    // Keep the first three 480svh tracks intact. Lab 160svh, finale 480svh.
+    analysis.target = self.progress * (4 + 1 / 3)
     analysis.invalidate()
   }
   const trigger = ScrollTrigger.create({
@@ -25,7 +25,15 @@ export function connectScroll(hero: HTMLElement) {
     onRefresh: sync,
   })
   trigger.refresh()
+  analysis.restart = () => {
+    lenis.scrollTo(0, { immediate: true, force: true })
+    analysis.target = 0
+    // Run the existing pose reset for one frame, skipping the reverse journey.
+    analysis.progress = 0.00001
+    analysis.invalidate()
+  }
   return () => {
+    analysis.restart = () => {}
     trigger.kill()
     gsap.ticker.remove(tick)
     lenis.destroy()

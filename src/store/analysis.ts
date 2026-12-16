@@ -1,5 +1,6 @@
 // Shared by the DOM and the single R3F root. No React renders while scrubbing.
 export const analysis = {
+  restart: () => {},
   target: 0,
   progress: 0,
   invalidate: () => {},

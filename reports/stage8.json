@@ -1,0 +1,164 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "reducedMotion": false,
+    "report": [
+      {
+        "n": 0,
+        "usedSize": 8143844,
+        "nodes": 411,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 52,
+          "Texture": 9,
+          "Program": 9,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 18
+        },
+        "same": true
+      },
+      {
+        "n": 1,
+        "usedSize": 8343180,
+        "nodes": 411,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 52,
+          "Texture": 9,
+          "Program": 9,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 18
+        },
+        "same": true
+      }
+    ],
+    "state": {
+      "scrollY": 0,
+      "header": "1",
+      "lab": true,
+      "same": true,
+      "final": "0"
+    },
+    "glbs": 1,
+    "textures": 1,
+    "err": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "reducedMotion": true,
+    "report": [
+      {
+        "n": 0,
+        "usedSize": 7448844,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      },
+      {
+        "n": 1,
+        "usedSize": 7567004,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      },
+      {
+        "n": 2,
+        "usedSize": 7610144,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      },
+      {
+        "n": 3,
+        "usedSize": 7664820,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      },
+      {
+        "n": 4,
+        "usedSize": 7676972,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      },
+      {
+        "n": 5,
+        "usedSize": 7682616,
+        "nodes": 401,
+        "jsEventListeners": 243,
+        "tally": {
+          "Buffer": 45,
+          "Texture": 9,
+          "Program": 7,
+          "Shader": 0,
+          "Framebuffer": 5,
+          "Renderbuffer": 0,
+          "VertexArray": 15
+        },
+        "same": true
+      }
+    ],
+    "state": {
+      "scrollY": 0,
+      "header": "1",
+      "lab": true,
+      "same": true,
+      "final": "0"
+    },
+    "glbs": 1,
+    "textures": 1,
+    "err": []
+  }
+]

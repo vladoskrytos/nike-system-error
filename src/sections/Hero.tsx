@@ -1,4 +1,5 @@
 import { ReconstructionHUD } from './ReconstructionHUD'
+import { FinalReveal } from './FinalReveal'
 import { MaterialLab } from './MaterialLab'
 import { CorruptionHUD } from './CorruptionHUD'
 import { connectScroll } from '../animations/scroll'
@@ -145,6 +146,7 @@ export function Hero({
       <CorruptionHUD />
       <ReconstructionHUD />
       <MaterialLab />
+      <FinalReveal />
     </section>
   )
 }

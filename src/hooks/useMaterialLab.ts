@@ -38,6 +38,7 @@ export function useMaterialLab(
       zoom: 1,
       inside: false,
       progress: -1,
+      exit: 0,
       from: 0,
       to: 0,
       mix: 1,
@@ -76,14 +77,16 @@ export function useMaterialLab(
     if (!progress && !s.inside) return
     const enter = ease(progress, 0, 0.84)
     const key = (s.key ??= scene.getObjectByName('Key') as DirectionalLight)
-    if (s.progress !== progress) {
+    const out = ease(analysis.progress - 10 / 3, 0, 0.115)
+    if (s.progress !== progress || s.exit !== out) {
+      s.exit = out
       const alpha = ease(progress, 0.25, 0.76)
       hero.style.setProperty(
         '--rebuild-visible',
         String(1 - ease(progress, 0, 0.34)),
       )
-      hero.style.setProperty('--lab-visibility', String(alpha))
-      panel.inert = progress < 0.76
+      hero.style.setProperty('--lab-visibility', String(alpha * (1 - out)))
+      panel.inert = progress < 0.76 || out > 0
       hero
         .querySelector('.rebuild')
         ?.setAttribute(
@@ -168,7 +171,7 @@ export function useMaterialLab(
     u.uMix.value = writing ? ease(progress, 0.09, 0.72) : s.mix
     u.uAccent.value.set(mode.accent)
     overlay.rig.visible = u.uFrom.value === 3 || s.to === 3
-    const luminous = overlay.rig.visible && progress > 0.5
+    const luminous = overlay.rig.visible && progress > 0.5 && out < 1
     if (hero.hasAttribute('data-luminous') !== luminous)
       hero.toggleAttribute('data-luminous', luminous)
   })

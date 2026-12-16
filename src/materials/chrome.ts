@@ -20,7 +20,7 @@ export function chrome(mask: Texture, uniforms: ScanUniforms) {
     const inputs =
       fracture +
       liquid +
-      'varying vec3 vLocal; varying float vEdge; uniform float uSweep, uStrength, uFault, uFrameHeight;\n'
+      'varying vec3 vLocal; varying float vEdge; uniform float uReveal, uSweep, uStrength, uFault, uFrameHeight;\n'
     shader.vertexShader =
       inputs +
       shader.vertexShader
@@ -72,6 +72,12 @@ export function chrome(mask: Texture, uniforms: ScanUniforms) {
           if(uRestore>.5 && uRestore<.81){
             float rim=1.-smoothstep(0.,.019,vEdge);
             outgoingLight+=vec3(.48,.88,1.)*rim*rim*1.6;
+          }
+          if(uReveal>0.){
+            vec3 V=normalize(vViewPosition);
+            float rim=1.-abs(dot(normal,V));
+            float arc=1.-smoothstep(.0,.22,abs(dot(normal,V)-.41));
+            outgoingLight+=uReveal*vec3(3.9,.032,.014)*(pow(rim,3.)+.31*arc*arc);
           }
           #include <opaque_fragment>`,
         )

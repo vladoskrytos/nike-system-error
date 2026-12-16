@@ -1,4 +1,5 @@
 import { useRealityCorrupted } from './RealityCorrupted'
+import { useFinalReveal } from '../hooks/useFinalReveal'
 import { useMaterialLab } from '../hooks/useMaterialLab'
 import { scanner, scanUniforms } from '../materials/scanner'
 import { useAnalysis } from '../hooks/useAnalysis'
@@ -101,8 +102,10 @@ function Shoe({ resources }: { resources: BootResources }) {
     applyCorruption,
   )
   useMaterialLab(ref, model, overlay)
+  const ring=useFinalReveal(ref,model,overlay.rig)
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>
+      <primitive object={ring} dispose={null}/>
       <group ref={ref} rotation={[0.07, 0.11, 0]}>
         <group rotation={[0, 0, 0.23]} scale={scale}>
           <group rotation={[0, Math.PI / 2, 0]}>
@@ -126,7 +129,7 @@ export function Studio({ resources }: { resources: BootResources }) {
     <>
       <primitive object={map} attach="environment" />
       <directionalLight name="Key" position={[-3, 5, 4]} intensity={0.4} />
-      <directionalLight position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
+      <directionalLight name="Rim" position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
       <Shoe resources={resources} />
     </>
   )
