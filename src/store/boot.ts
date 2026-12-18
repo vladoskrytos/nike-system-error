@@ -1,5 +1,5 @@
 // One instance per page. Progress is weighted by task, not elapsed time.
-export function createBoot() {
+export function createBoot(onError: () => void) {
   let value = 0
   let frame = false,
     fonts = false
@@ -31,7 +31,10 @@ export function createBoot() {
       fonts = true
       if (frame) publish(100)
     },
-    fail: () => publish(-1),
+    fail: () => {
+      publish(-1)
+      onError()
+    },
   }
 }
 export type BootResources = ReturnType<typeof createBoot>

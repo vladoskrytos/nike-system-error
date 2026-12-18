@@ -3,28 +3,40 @@
   inset: 0;
   z-index: 4;
   opacity: var(--lab-visibility, 0);
+  contain: layout paint;
   pointer-events: none;
   letter-spacing: 0.075em;
   --dock: clamp(84px, 14vh, 175px);
   --bottom: 5vh;
   --tools: calc(var(--dock) + var(--bottom) + 2.4vh);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero::before {
-    transition: background-color 0.42s;
-  }
+/* Rasterize the swatches and studio glow behind the opaque boot screen.
+   Hide both elements before the opening wipe. */
+.hero[data-booting] :is(.material-lab, .lab-light) {
+  will-change: opacity;
+  opacity: 0.29;
 }
-.hero::before {
-  content: '';
+@property --lab-light {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #71869d;
+}
+.lab-light {
   position: absolute;
   inset: 0;
-  background-color: var(--lab-light, #71869d);
-  mask-image: radial-gradient(
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(
     ellipse 42% 52% at 64% 44%,
-    black,
+    var(--lab-light),
     transparent 98%
   );
-  opacity: calc(0.29 * var(--lab-visibility, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-light {
+    transition: --lab-light 0.42s;
+  }
 }
 .hero[data-luminous] .stage {
   filter: drop-shadow(0 0 7px #9bff003d);
@@ -150,7 +162,7 @@
   width: 0.68em;
   height: 0.68em;
   background: currentColor;
-  box-shadow: 0 0 11px color-mix(in srgb, currentColor 40%, transparent);
+  box-shadow: 0 0 11px var(--finish-glow);
 }
 .finish-info p {
   max-width: 30ch;
@@ -247,11 +259,7 @@
 .finish-selector button[aria-pressed='true'] {
   color: var(--finish);
   border-top-color: currentColor;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--finish) 9%, transparent),
-    transparent
-  );
+  background-color: var(--finish-tint);
 }
 .finish-selector button[aria-pressed='true']:after {
   content: '';
@@ -274,18 +282,31 @@
 .finish-selector [aria-pressed='true'] small {
   color: inherit;
 }
+/* Five pre-rendered swatches share one texture. */
 .sample {
   width: min(4.5vw, 7.7vh);
   aspect-ratio: 1;
-  border-radius: 50%;
   display: block;
   flex: none;
-  box-shadow:
-    inset 0 0 0 1px #ffffff42,
-    0 0.4em 0.8em #0007;
-  position: relative;
-  overflow: hidden;
+  background: url('/finishes.webp') 0 0 / 500% 100% no-repeat;
   transition: transform 0.28s;
+}
+.sample-0 {
+  transform: rotate(-25deg);
+}
+.sample-1 {
+  background-position-x: 25%;
+  transform: rotate(32deg);
+}
+.sample-2 {
+  background-position-x: 50%;
+}
+.sample-3 {
+  background-position-x: 75%;
+  transform: rotate(-27deg);
+}
+.sample-4 {
+  background-position-x: 100%;
 }
 @media (hover: hover) {
   .finish-selector button:hover .sample {
@@ -294,85 +315,6 @@
   .finish-selector button:hover {
     background-color: #ffffff09;
   }
-}
-.sample-0 {
-  background:
-    radial-gradient(
-      ellipse 71% 28% at 52% 65%,
-      #0b0c0e 27%,
-      #6b6d74 51%,
-      #e0e6ea 68%,
-      #ffffff 77%,
-      transparent 80%
-    ),
-    linear-gradient(
-      165deg,
-      #777,
-      #fff 15%,
-      #101115 33%,
-      #535454 43%,
-      #fff 47%,
-      #08090a 57%,
-      #cfd9ec 84%,
-      #080808
-    );
-  transform: rotate(-25deg);
-}
-.sample-0:after,
-.sample-1:after,
-.sample-4:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 34% 26%,
-    #ffffff89,
-    transparent 30%,
-    #0002 50%,
-    #000b 73%,
-    #fff8 85%
-  );
-}
-.sample-1 {
-  background: repeating-conic-gradient(#4b5053 0 25%, #191b1d 0 50%) 0 0/14% 14%;
-  transform: rotate(32deg);
-}
-.sample-2 {
-  background:
-    radial-gradient(circle at 32% 21%, white, transparent 25%),
-    radial-gradient(ellipse at 68% 69%, #8460ff, transparent 56%),
-    conic-gradient(
-      from -25deg,
-      #fda4ff,
-      #a75cff,
-      #5cfbfb,
-      #ff89dd,
-      #3d2cbd,
-      #86ffff,
-      #ff9adf
-    );
-  box-shadow: inset -3px -4px 8px #fff7;
-}
-.sample-3 {
-  box-shadow: 0 0 0.8em #acff0017;
-  color: #baff27;
-  transform: rotate(-27deg);
-  background: #121908;
-}
-.sample-3 svg {
-  width: 100%;
-  height: 100%;
-}
-.sample-4 {
-  background: linear-gradient(
-    160deg,
-    #04142a 4%,
-    #42adfe 30%,
-    #061d3a 49%,
-    #080a0f 53% 63%,
-    #ece5d9 64% 76%,
-    #302e2a 76%
-  );
 }
 .material-lab[data-close] :is(.lab-drag, .lab-view i) {
   opacity: 0;
@@ -383,10 +325,10 @@
     --bottom: 4vh;
     --tools: calc(var(--dock) + var(--bottom) + 1.8vh);
   }
-  .hero::before {
-    mask-image: radial-gradient(
+  .lab-light {
+    background: radial-gradient(
       ellipse 68% 32% at 50% 43%,
-      black,
+      var(--lab-light),
       transparent 100%
     );
   }
@@ -422,7 +364,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 0.22em 0.65em;
-    font-size: clamp(10px, 2.7vw, 16px);
+    font-size: clamp(11px, 2.85vw, 16px);
     line-height: 1.35;
   }
   .finish-info div span:last-child {
@@ -437,19 +379,19 @@
     max-width: none;
     line-height: 1.35;
     margin: 0;
-    font-size: clamp(10px, 2.6vw, 16px);
+    font-size: clamp(11px, 2.8vw, 16px);
   }
   .lab-zoom button {
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
   }
   .lab-zoom output {
     min-width: 4.7em;
   }
   .lab-drag {
-    left: 45%;
+    left: 42%;
     gap: 0.45em;
-    font-size: clamp(8px, 2.2vw, 13px);
+    font-size: clamp(9px, 2.3vw, 13px);
   }
   .finish-selector button {
     padding: 0;
@@ -458,7 +400,7 @@
     justify-content: center;
     text-align: center;
     font:
-      500 min(2.42vw, 16px)/1 Plex,
+      500 clamp(9px, 2.48vw, 16px)/1 Plex,
       monospace;
     letter-spacing: -0.043em;
   }
@@ -490,7 +432,7 @@
     margin-top: 0.7em;
   }
   .lab-view {
-    bottom: 26%;
+    bottom: calc(var(--tools) + 35px);
     top: 13%;
   }
   .finish-selector small {
@@ -506,7 +448,7 @@
     display: none;
   }
   .lab-zoom button {
-    width: 30px;
+    width: 40px;
   }
   .lab-zoom output {
     min-width: 4em;

@@ -22,7 +22,7 @@ export function useMaterialLab(
   model: { mesh: Mesh; surface: MeshStandardMaterial },
   overlay: ReturnType<typeof scanner>,
 ) {
-  const { scene, invalidate } = useThree()
+  const { scene, invalidate, gl, camera } = useThree()
   const { reduced } = useContext(SceneContext)
   const state = useMemo(
     () => ({
@@ -37,15 +37,41 @@ export function useMaterialLab(
       orientation: new Quaternion(),
       zoom: 1,
       inside: false,
+      promoted: false,
       progress: -1,
       exit: 0,
       from: 0,
       to: 0,
       mix: 1,
       key: null as DirectionalLight | null,
+      backdrop: null as HTMLElement | null,
+      rebuild: null as HTMLElement | null,
     }),
     [model, overlay],
   )
+  useEffect(() => {
+    // Queue programs off the first scroll path. compile() traverses hidden
+    // meshes too. The temporary assignment is synchronous and never rendered.
+    const id = requestAnimationFrame(() => {
+      if (
+        analysis.progress ||
+        !gl.extensions.has('KHR_parallel_shader_compile')
+      )
+        return
+      gl.compile(scene, camera)
+      const normal = model.mesh.material,
+        wire = overlay.wire.material
+      try {
+        model.mesh.material = state.materials.surface
+        overlay.wire.material = state.materials.wire
+        gl.compile(model.mesh, camera, scene)
+      } finally {
+        model.mesh.material = normal
+        overlay.wire.material = wire
+      }
+    })
+    return () => cancelAnimationFrame(id)
+  }, [gl, camera, scene, model, overlay, state])
   useEffect(() => {
     lab.loadTexture = () =>
       state.materials.load((ok) => {
@@ -73,26 +99,36 @@ export function useMaterialLab(
       lab.requested = true
       lab.loadTexture()
     }
+    // Promote the fading UI only during the lab approach and exit.
+    const promote = analysis.progress > 2.8 && analysis.progress < 3.52
+    if (promote !== s.promoted) {
+      panel.style.willChange = promote ? 'opacity' : 'auto'
+      s.promoted = promote
+    }
     const progress = MathUtils.clamp((analysis.progress - 3) * 3, 0, 1)
-    if (!progress && !s.inside) return
+    if (!progress && s.progress <= 0) return
     const enter = ease(progress, 0, 0.84)
     const key = (s.key ??= scene.getObjectByName('Key') as DirectionalLight)
+    const backdrop = (s.backdrop ??=
+      hero.querySelector<HTMLElement>('.lab-light')!)
+    const rebuild = (s.rebuild ??= hero.querySelector<HTMLElement>('.rebuild')!)
     const out = ease(analysis.progress - 10 / 3, 0, 0.115)
     if (s.progress !== progress || s.exit !== out) {
       s.exit = out
       const alpha = ease(progress, 0.25, 0.76)
-      hero.style.setProperty(
+      rebuild.style.setProperty(
         '--rebuild-visible',
         String(1 - ease(progress, 0, 0.34)),
       )
-      hero.style.setProperty('--lab-visibility', String(alpha * (1 - out)))
-      panel.inert = progress < 0.76 || out > 0
-      hero
-        .querySelector('.rebuild')
-        ?.setAttribute(
-          'aria-hidden',
-          String(progress > 0.25 || analysis.progress < 2.03),
-        )
+      const visibility = alpha * (1 - out)
+      panel.style.setProperty('--lab-visibility', String(visibility))
+      backdrop.style.opacity = String(0.29 * visibility)
+      const inert = progress < 0.76 || out > 0
+      if (panel.inert !== inert) panel.inert = inert
+      rebuild.setAttribute(
+        'aria-hidden',
+        String(progress > 0.25 || analysis.progress < 2.03),
+      )
       s.progress = progress
     }
     if (!progress) {
@@ -106,11 +142,17 @@ export function useMaterialLab(
       key.color.set('#ffffff')
       return
     }
+    // A reduced-motion jump can skip the lab entirely. Track the scroll
+    // interval separately so returning still restores the original lights.
+    if (analysis.progress >= 10 / 3 + 0.19) {
+      hero.removeAttribute('data-luminous')
+      return
+    }
     const { surface, wire, uniforms: u } = s.materials
     const target = lab.mode === 4 && !u.uOriginal.value ? 0 : lab.mode
     if (!s.inside || s.to !== target)
-      hero.style.setProperty('--lab-light', finishes[target].glow)
-    const step = Math.min(0.05, dt)
+      backdrop.style.setProperty('--lab-light', finishes[target].glow)
+    const step = dt > 0.1 ? 1 / 60 : Math.min(0.05, dt)
     const compact = size.width <= size.height
     const blend = reduced ? 1 : 1 - Math.exp(-15 * step)
     s.angles.set(0.14 + lab.pitch, 0.2 + lab.yaw, -0.035, 'YXZ')
@@ -124,6 +166,8 @@ export function useMaterialLab(
     }
     s.orientation.slerp(s.rotation, blend)
     s.zoom = MathUtils.lerp(s.zoom, lab.zoom, blend)
+    if (s.orientation.angleTo(s.rotation) < 1e-5) s.orientation.copy(s.rotation)
+    if (Math.abs(s.zoom - lab.zoom) < 1e-5) s.zoom = lab.zoom
     g.quaternion.slerp(s.orientation, enter)
     const aspect = size.width / size.height
     const viewHeight = 14 * Math.tan(Math.PI / 12)
@@ -149,6 +193,13 @@ export function useMaterialLab(
       ? 1
       : Math.min(1, s.mix + step * (s.to === target ? 2.45 : 9))
     if (s.mix === 1) s.from = s.to
+    if (
+      s.mix < 1 ||
+      s.to !== target ||
+      !s.orientation.equals(s.rotation) ||
+      s.zoom !== lab.zoom
+    )
+      invalidate()
     const mode = finishes[s.to],
       previous = finishes[s.from]
     const power = MathUtils.lerp(previous.power, mode.power, s.mix)

@@ -10,9 +10,10 @@ void main(){
  float d=r-1.+ripple;
  float sweep=abs(atan(p.x,p.y))/3.141593;
  float strength=smoothstep(sweep,sweep+.13,uForm*1.14);
+ if(strength==0. || r>2.65){gl_FragColor=vec4(0.,0.,0.,1.);return;}
  float core=exp(-abs(d)*168.);
  float strands=0.;
- for(int i=1;i<=5;i++){
+ if(abs(d)<.15)for(int i=1;i<=5;i++){
    float k=float(i);
    float thread=d+.017*k*sin(a*3.+k*1.7+.61*sin(8.*a))+.012*sin(16.*a+k);
    strands+=exp(-abs(thread)*270.)*(.25+.22*sin(k+a*5.));

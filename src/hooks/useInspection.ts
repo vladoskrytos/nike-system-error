@@ -67,6 +67,7 @@ export function useInspection() {
       if (e.pointerId === id) id = -1
     }
     function leave() {
+      if (analysis.progress && !s.x && !s.y) return
       s.x = s.y = 0
       invalidate()
     }
@@ -99,8 +100,10 @@ export function useInspection() {
   useFrame((_, dt) => {
     const g = group.current,
       s = state.current
-    if (!g) return
-    const step = Math.min(dt, 0.05)
+    // Only the hero and the first camera blend need an idle animation.
+    if (!g || (analysis.progress >= 0.14 && analysis.target >= 0.14)) return
+    if (!reduced && analysis.hero) invalidate()
+    const step = dt > 0.1 ? 1 / 60 : Math.min(dt, 0.05)
     s.t += step
     const t = reduced ? 0 : s.t
     const pitch = s.pitch + 0.07 + (reduced ? 0 : s.y * 0.18)

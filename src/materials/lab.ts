@@ -86,7 +86,7 @@ export function labMaterials(chrome: MeshStandardMaterial) {
     if (pending || uniforms.uOriginal.value) return
     pending = true
     new TextureLoader().load(
-      import.meta.env.BASE_URL + 'models/air-tn-base.png',
+      import.meta.env.BASE_URL + 'models/air-tn-base.webp',
       (texture) => {
         if (disposed) {
           texture.dispose()

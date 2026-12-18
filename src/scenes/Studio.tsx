@@ -5,7 +5,13 @@ import { scanner, scanUniforms } from '../materials/scanner'
 import { useAnalysis } from '../hooks/useAnalysis'
 import indexUrl from './scan-index.bin?url'
 import { FileLoader } from 'three'
-import { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
+import {
+  Suspense,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+} from 'react'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import type { BootResources } from '../store/boot'
@@ -21,6 +27,11 @@ import { useInspection } from '../hooks/useInspection'
 import { chrome } from '../materials/chrome'
 import { studioMap } from '../utils/studio'
 import { SceneContext } from '../store/scene'
+
+// Start the topology transfer alongside GLB decoding, before useLoader suspends.
+useLoader.preload(FileLoader, indexUrl, (loader) =>
+  loader.setResponseType('arraybuffer'),
+)
 
 function Shoe({ resources }: { resources: BootResources }) {
   const { scene } = useLoader(
@@ -102,10 +113,10 @@ function Shoe({ resources }: { resources: BootResources }) {
     applyCorruption,
   )
   useMaterialLab(ref, model, overlay)
-  const ring=useFinalReveal(ref,model,overlay.rig)
+  const ring = useFinalReveal(ref, model, overlay.rig)
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>
-      <primitive object={ring} dispose={null}/>
+      <primitive object={ring} dispose={null} />
       <group ref={ref} rotation={[0.07, 0.11, 0]}>
         <group rotation={[0, 0, 0.23]} scale={scale}>
           <group rotation={[0, Math.PI / 2, 0]}>
@@ -129,8 +140,15 @@ export function Studio({ resources }: { resources: BootResources }) {
     <>
       <primitive object={map} attach="environment" />
       <directionalLight name="Key" position={[-3, 5, 4]} intensity={0.4} />
-      <directionalLight name="Rim" position={[2, 3, -4]} intensity={1.3} color="#e1ecff" />
-      <Shoe resources={resources} />
+      <directionalLight
+        name="Rim"
+        position={[2, 3, -4]}
+        intensity={1.3}
+        color="#e1ecff"
+      />
+      <Suspense fallback={null}>
+        <Shoe resources={resources} />
+      </Suspense>
     </>
   )
 }

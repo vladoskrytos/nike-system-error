@@ -5,10 +5,22 @@ import { CorruptionHUD } from './CorruptionHUD'
 import { connectScroll } from '../animations/scroll'
 import { Analysis } from './Analysis'
 import type { BootResources, Entrance } from '../store/boot'
-import { useLayoutEffect, useRef } from 'react'
-import { Stage } from '../components/Stage'
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
+
 import { animateHero } from '../animations/hero'
 import '../styles/hero.css'
+
+// Avoid downloading the 3D runtime when WebGL is unavailable.
+const Stage = lazy(() =>
+  import('../components/Stage')
+    .then(({ Stage }) => ({ default: Stage }))
+    .catch(() => ({
+      default: function Missing({ resources }: { resources: BootResources }) {
+        useLayoutEffect(resources.fail, [resources])
+        return <></>
+      },
+    })),
+)
 
 function Word({ name }: { name: 'SYSTEM' | 'ERROR' }) {
   const first = name === 'SYSTEM'
@@ -122,6 +134,7 @@ export function Hero({
   return (
     <section
       inert={blocked}
+      data-booting={entrance === 'waiting' || undefined}
       ref={hero}
       className="hero"
       lang="en"
@@ -134,8 +147,11 @@ export function Hero({
         <Word name="SYSTEM" />
         <Word name="ERROR" />
       </h1>
+      <div className="lab-light" aria-hidden="true" />
       <div className="stage">
-        <Stage resources={resources} />
+        <Suspense fallback={null}>
+          <Stage resources={resources} />
+        </Suspense>
       </div>
       <div className="hero-ui">
         <div className="readout rail left" aria-hidden="true" />

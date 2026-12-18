@@ -9,34 +9,6 @@ import { analysis } from '../store/analysis'
 import { finishes, lab } from '../store/materialLab'
 import '../styles/materialLab.css'
 
-function Sample({ index }: { index: number }) {
-  return (
-    <span aria-hidden="true" className={'sample sample-' + index}>
-      {index === 3 && (
-        <svg
-          viewBox="-25 -25 50 50"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth=".75"
-        >
-          <circle r="24" />
-          {[-18, -12, -6, 0, 6, 12, 18].map((y) => (
-            <ellipse
-              key={y}
-              cy={y}
-              rx={Math.sqrt(576 - y * y)}
-              ry={(24 - Math.abs(y)) * 0.17}
-            />
-          ))}
-          {[6, 13, 19, 23].map((x) => (
-            <ellipse key={x} rx={x} ry="24" />
-          ))}
-        </svg>
-      )}
-    </span>
-  )
-}
-
 function turn(dx: number, dy: number) {
   lab.yaw += dx
   lab.pitch = Math.max(-1.69, Math.min(1.46, lab.pitch + dy))
@@ -95,7 +67,13 @@ export function MaterialLab() {
       data-close={zoom > 110 || undefined}
       inert
       aria-label="Material Lab"
-      style={{ '--finish': current.accent } as CSSProperties}
+      style={
+        {
+          '--finish': current.accent,
+          '--finish-tint': current.accent + '0c',
+          '--finish-glow': current.accent + '66',
+        } as CSSProperties
+      }
     >
       <div className="bench-top">
         <div>
@@ -249,7 +227,7 @@ export function MaterialLab() {
               select(next)
             }}
           >
-            <Sample index={i} />
+            <span aria-hidden="true" className={'sample sample-' + i} />
             <span>
               <small>0{i + 1}</small>
               {m.name}

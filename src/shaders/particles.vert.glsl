@@ -53,17 +53,32 @@ void main(){
           +.28*(aSeeds.xyz-.5));
     }
   }
+  // Fully absorbed / unconverted points produce no fragments.
+  if(converted<=0. || opacity<=0.){
+    vAlpha=0.;
+    vTint=vec3(0.);
+    vCore=.56;
+    #ifndef COMPACT
+      vTrail=vec3(1.,0.,1.);
+    #endif
+    gl_Position=vec4(2.,2.,2.,1.);
+    gl_PointSize=1.;
+    return;
+  }
   vec4 view=modelViewMatrix*vec4(p,1.);
   vec4 clip=projectionMatrix*view;
-  vec2 aspect=vec2(uViewport.x/uViewport.y,1.);
-  vec2 radial=(clip.xy/clip.w-uPointer.xy)*aspect;
-  float dist=length(radial);
-  float influence=(1.-smoothstep(0.,.275*min(1.,aspect.x),dist))*uPointer.z;
-  // Vary inertia through the cloud instead of clearing a sharp circular hole.
-  float radiusNdc=min(1.,aspect.x);
-  float mobility=.16+.96*aSeeds.x;
-  vec2 push=radial+vec2(-radial.y,radial.x)*(.32*aSeeds.z-.16);
-  clip.xy+=push/max(dist,.02*radiusNdc)*influence*mobility*.17*radiusNdc*clip.w/aspect;
+  float influence=0.;
+  if(uPointer.z>0.){
+    vec2 aspect=vec2(uViewport.x/uViewport.y,1.);
+    vec2 radial=(clip.xy/clip.w-uPointer.xy)*aspect;
+    float dist=length(radial);
+    influence=(1.-smoothstep(0.,.275*min(1.,aspect.x),dist))*uPointer.z;
+    // Vary inertia through the cloud instead of clearing a sharp circular hole.
+    float radiusNdc=min(1.,aspect.x);
+    float mobility=.16+.96*aSeeds.x;
+    vec2 push=radial+vec2(-radial.y,radial.x)*(.32*aSeeds.z-.16);
+    clip.xy+=push/max(dist,.02*radiusNdc)*influence*mobility*.17*radiusNdc*clip.w/aspect;
+  }
   gl_Position=clip;
 
   vec3 n=normalize(normalMatrix*normal);

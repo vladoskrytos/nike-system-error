@@ -185,7 +185,7 @@
   }
   .final-status {
     top: 74%;
-    font-size: clamp(8px, 2.1vw, 12px);
+    font-size: clamp(9px, 2.25vw, 12px);
   }
   .final-end {
     height: 20%;

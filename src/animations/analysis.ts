@@ -87,6 +87,8 @@ export function makeDisplay() {
     )
       return
     wasReduced = reduced
+    // Once completely faded, none of the labels or projected anchors move.
+    if (last > 1.065 && progress > 1.065) return
     last = progress
     const p = Math.min(1, progress)
     previousWidth = w

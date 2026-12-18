@@ -26,24 +26,44 @@ export function studioMap(width: number) {
     [-1.52, -0.75, 0.62, 0.15, 2, 0.12, 0.23],
   ]
   const edge = (d: number) => 0.5 - 0.5 * Math.max(-1, Math.min(1, d))
+  // A softbox covers a small fraction of the panorama. Evaluate only the
+  // columns and rows within its feathered bounds, in the same summation order.
+  const values = new Float64Array(width * height)
+  const elevation = new Float64Array(height)
   for (let y = 0; y < height; y++) {
-    const el = (y / height - 0.5) * Math.PI
+    const el = (elevation[y] = (y / height - 0.5) * Math.PI)
+    values.fill(
+      0.048 + 0.35 * Math.max(0, Math.sin(el)) ** 3,
+      y * width,
+      (y + 1) * width,
+    )
+  }
+  for (const [a, b, w, h, p, soft, slope] of panels) {
     for (let x = 0; x < width; x++) {
       const az = (x / width - 0.5) * Math.PI * 2
-      let value = 0.048 + 0.35 * Math.max(0, Math.sin(el)) ** 3
-      for (const [a, b, w, h, p, soft, slope] of panels) {
-        const u = ((az - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI
-        const v = el - b - u * slope
-        value +=
-          p *
-          edge((Math.abs(u) - w) / soft) *
-          edge((Math.abs(v) - h) / soft) *
-          (1 + (0.48 * v) / h)
+      const u = ((az - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+      if (Math.abs(u) >= w + soft) continue
+      const intensity = p * edge((Math.abs(u) - w) / soft)
+      const center = b + u * slope
+      const lo = Math.max(
+        0,
+        Math.floor(((center - h - soft) / Math.PI + 0.5) * height),
+      )
+      const hi = Math.min(
+        height,
+        Math.ceil(((center + h + soft) / Math.PI + 0.5) * height),
+      )
+      for (let y = lo; y < hi; y++) {
+        const v = elevation[y] - b - u * slope
+        values[y * width + x] +=
+          intensity * edge((Math.abs(v) - h) / soft) * (1 + (0.48 * v) / h)
       }
-      const i = 4 * (y * width + x)
-      pixels[i] = pixels[i + 1] = pixels[i + 2] = DataUtils.toHalfFloat(value)
-      pixels[i + 3] = 15360
     }
+  }
+  for (let i = 0; i < values.length; i++) {
+    const k = 4 * i
+    pixels[k] = pixels[k + 1] = pixels[k + 2] = DataUtils.toHalfFloat(values[i])
+    pixels[k + 3] = 15360
   }
   const map = new DataTexture(pixels, width, height, RGBAFormat, HalfFloatType)
   map.mapping = EquirectangularReflectionMapping

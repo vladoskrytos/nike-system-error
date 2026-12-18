@@ -1,3 +1,4 @@
+import { analysis } from '../store/analysis'
 import { gsap } from 'gsap'
 
 export function animateHero(root: HTMLElement, play: boolean) {
@@ -33,7 +34,8 @@ export function animateHero(root: HTMLElement, play: boolean) {
       const x = gsap.quickTo(title, 'x', { duration: 0.85, ease: 'power3.out' })
       const y = gsap.quickTo(title, 'y', { duration: 0.85, ease: 'power3.out' })
       function move(e: PointerEvent) {
-        if (e.pointerType !== 'mouse' || e.buttons) return
+        if (analysis.progress > 0.11 || e.pointerType !== 'mouse' || e.buttons)
+          return
         x((0.5 - e.clientX / innerWidth) * 18)
         y((0.5 - e.clientY / innerHeight) * 12)
       }

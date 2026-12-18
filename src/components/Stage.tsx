@@ -30,39 +30,46 @@ class Boundary extends Component<{
   }
 }
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
-const profile = matchMedia('(pointer:coarse)').matches
-  ? profiles.compact
-  : profiles.high
-function supportsWebGL() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2')
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    return !!gl
-  } catch {
-    return false
-  }
-}
-const supported = supportsWebGL()
+const mobile = matchMedia('(pointer:coarse)').matches
+const memory =
+  (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
+const cores = navigator.hardwareConcurrency || 4
+const profile =
+  cores <= 2 || memory <= 2 || (mobile && cores <= 4)
+    ? profiles.low
+    : mobile || cores <= 4 || memory <= 4
+      ? profiles.compact
+      : profiles.high
 export function Stage({ resources }: { resources: BootResources }) {
+  // Limit the backing buffer on high-density monitors, preserving native QHD.
+  const pixelRatio = () =>
+    Math.min(
+      profile.dpr,
+      Math.sqrt(4_000_000 / Math.max(1, innerWidth * innerHeight)),
+    )
+  const [cap, setCap] = useState(pixelRatio)
   const [lost, setLost] = useState(false)
   const [active, setActive] = useState(!document.hidden)
   const [reduced, setReduced] = useState(motion.matches)
   useEffect(() => {
     const update = () => setActive(!document.hidden)
+    const resize = () => setCap(pixelRatio())
+    window.addEventListener('resize', resize)
     const change = () => setReduced(motion.matches)
     document.addEventListener('visibilitychange', update)
     motion.addEventListener('change', change)
     return () => {
+      window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', update)
       motion.removeEventListener('change', change)
     }
   }, [])
-  if (lost || !supported) return <Failure resources={resources} />
+  if (lost) return <Failure resources={resources} />
   return (
     <Boundary resources={resources}>
       <Canvas
         camera={{ position: [0, 0, 7], fov: 30, near: 0.1, far: 30 }}
-        dpr={[1, profile.dpr]}
+        dpr={[Math.min(1, cap), cap]}
         gl={{ antialias: profile.antialias, alpha: true }}
         onCreated={({ gl }) => {
           resources.engine()
@@ -72,7 +79,7 @@ export function Stage({ resources }: { resources: BootResources }) {
             { once: true },
           )
         }}
-        frameloop={!active ? 'never' : reduced ? 'demand' : 'always'}
+        frameloop={active ? 'demand' : 'never'}
         fallback="WebGL 2 недоступен"
       >
         <SceneContext.Provider value={{ profile, reduced, active }}>

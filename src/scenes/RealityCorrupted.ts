@@ -124,7 +124,13 @@ export function useRealityCorrupted(
   useLayoutEffect(() => {
     const canvas = gl.domElement
     function move(event: PointerEvent) {
-      if (analysis.progress <= 1.39 || !event.isPrimary) return
+      if (
+        !cloud.points.visible ||
+        analysis.progress <= 1.39 ||
+        analysis.progress >= 2.5 ||
+        !event.isPrimary
+      )
+        return
       if (event.pointerType === 'touch' && !event.buttons) return
       const { left, top, width, height } = canvas.getBoundingClientRect()
       cloud.aim.set(
@@ -135,6 +141,7 @@ export function useRealityCorrupted(
       invalidate()
     }
     function leave() {
+      if (!cloud.aim.z) return
       cloud.aim.z = 0
       invalidate()
     }
@@ -175,7 +182,7 @@ export function useRealityCorrupted(
     cloud.hud(p, reduced, restore)
     cloud.restoreHUD ??= reconstructionDisplay()
     cloud.restoreHUD(restore, reduced)
-    if (!points.visible) {
+    if (!points.visible || restore >= 0.5) {
       aim.set(0, 0, 0)
       input.set(0, 0, 0)
     }
@@ -185,6 +192,7 @@ export function useRealityCorrupted(
     input.lerp(aim, reduced ? 1 : 1 - Math.exp(-11 * dt))
     if (aim.z === 0 && (input.z < 0.001 || reduced)) input.set(0, 0, 0)
     else if (input.distanceToSquared(aim) < 1e-8) input.copy(aim)
+    if (!reduced && (input.z || aim.z) && !input.equals(aim)) invalidate()
     values.uPointer.value.copy(input)
     if (reduced) values.uPointer.value.z *= 0.45
     values.uPointer.value.z *= 1 - ease(restore, 0.35, 0.5)

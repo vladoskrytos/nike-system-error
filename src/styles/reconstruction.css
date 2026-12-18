@@ -111,6 +111,11 @@
   height: 5px;
   background: repeating-linear-gradient(90deg, #777 0 1px, transparent 1px 2%);
 }
+@media (pointer: coarse) {
+  .rebuild-scale:before {
+    background: linear-gradient(90deg, #777 1px, transparent 1px) left / 2% 100% repeat-x;
+  }
+}
 .rebuild-scale i {
   display: block;
   background: var(--acid);
@@ -140,7 +145,7 @@
     font-size: 13vw;
   }
   .rebuild-status {
-    font-size: clamp(8px, 2.4vw, 14px);
+    font-size: clamp(9px, 2.4vw, 14px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

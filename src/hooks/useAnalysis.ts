@@ -29,7 +29,7 @@ export function useAnalysis(
     typeof import('../scenes/RealityCorrupted').useRealityCorrupted
   >,
 ) {
-  const { reduced } = useContext(SceneContext)
+  const { reduced, active } = useContext(SceneContext)
   const invalidate = useThree((s) => s.invalidate)
   const state = useMemo(
     () => ({
@@ -48,14 +48,15 @@ export function useAnalysis(
     return () => {
       analysis.invalidate = () => {}
     }
-  }, [invalidate, reduced])
+  }, [invalidate, reduced, active])
   useFrame(({ camera, size }, dt) => {
     const group = ref.current
     if (!group || !analysis.hero || !analysis.panel) return
     const prev = analysis.progress,
       goal = analysis.target
     if (prev === 0 && goal === 0) return
-    const step = Math.min(0.05, dt)
+    // A sleeping canvas can report seconds since the last frame.
+    const step = dt > 0.1 ? 1 / 60 : Math.min(0.05, dt)
     // Bound jumps from fast wheel gestures, Home/End and native touch scrolling.
     const delta = goal - prev
     const progress = (analysis.progress =
@@ -123,7 +124,7 @@ export function useAnalysis(
     )
     camera.lookAt(state.focus)
     camera.updateMatrixWorld()
-    mesh.updateWorldMatrix(true, false)
+    if (progress <= 1.065) mesh.updateWorldMatrix(true, false)
     const scan = scanAt(p)
     const strength = ease(scan, 0, 0.085) * (1 - ease(scan, 0.93, 1))
     uniforms.uStrength.value = strength * (reduced ? 0.65 : 1)
@@ -132,6 +133,8 @@ export function useAnalysis(
     if (prev < 0.937 && p >= 0.937 && !reduced) state.burst = 0.26
     if (p < 0.922 || reduced || collapse > 0) state.burst = 0
     state.burst = Math.max(0, state.burst - step)
+    if (progress !== goal || state.burst > 0 || (!reduced && progress < 0.14))
+      invalidate()
     uniforms.uFault.value =
       Math.sin(state.burst * 12) * (0.7 + 0.3 * Math.cos(state.burst * 61))
     display.current ??= makeDisplay()

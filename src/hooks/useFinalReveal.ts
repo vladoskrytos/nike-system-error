@@ -50,6 +50,7 @@ export function useFinalReveal(
       base: new Color('#e1ecff'),
       progress: 0,
       rim: null as DirectionalLight | null,
+      key: null as DirectionalLight | null,
     }
   }, [])
   useEffect(
@@ -85,7 +86,7 @@ export function useFinalReveal(
     model.mesh.material = model.surface
     scene.environmentIntensity = 0.78
     scene.environmentRotation.y = 0.36
-    const key = scene.getObjectByName('Key') as DirectionalLight
+    const key = (s.key ??= scene.getObjectByName('Key') as DirectionalLight)
     key.color.set('#ffffff')
     key.intensity = 0.7
     const aspect = size.width / size.height

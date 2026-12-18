@@ -11,7 +11,7 @@
 }
 .hero {
   --acid: #ccff00;
-  --quiet: #777;
+  --quiet: #969696;
   --line: #363636;
   --gutter: 4.15vw;
   --band: 10.4%;
@@ -266,6 +266,9 @@ em {
     transform: translateY(3px);
   }
 }
+.hero[data-scanning] .prompt svg {
+  animation-play-state: paused;
+}
 .barcode {
   height: 1.55em;
   width: 8.6em;
@@ -307,6 +310,13 @@ em {
 .signal i:nth-child(4) {
   height: 100%;
 }
+/* Prepare the two particle-scene overlays before the boot screen opens. */
+@media (pointer: coarse) {
+  .hero[data-booting] :is(.corrupted, .rebuild) {
+    opacity: 0.29;
+    will-change: opacity;
+  }
+}
 @media (max-aspect-ratio: 11/10) {
   .hero {
     --gutter: 5vw;
@@ -332,7 +342,7 @@ em {
   }
   .caption {
     max-width: 14em;
-    font-size: 8.5px;
+    font-size: 9px;
     text-align: center;
     line-height: 1.45;
   }
