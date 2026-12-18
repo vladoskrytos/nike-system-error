@@ -1,0 +1,9 @@
+NIKE — SYSTEM ERROR · Unofficial portfolio concept. No affiliation with Nike.
+“Nike Air Tn-gltf” by coderlarry (https://sketchfab.com/coderlarry)
+https://sketchfab.com/3d-models/nike-air-tn-gltf-cedbd94e3b6c4b2e8dc84e17372f4ec5
+Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
+Retrieved via Objaverse https://huggingface.co/datasets/allenai/objaverse
+Changes to display copy: welded seams, removed isolated fragments, smoothed positions and normals, baked occlusion, replaced textured material with chrome, centered and scaled.
+Analysis overlay uses a simplified triangle index derived from the same model for transient wireframe rendering.
+Reality Corrupted samples the same mesh surface for its procedural particle effect and reuses the derived wireframe.
+Material Lab uses the original base color texture (losslessly converted to WebP) extracted from the same model with its original UVs, procedural finishes and the simplified wireframe.
