@@ -4,10 +4,10 @@ export function Preview({ supported }: { supported: boolean }) {
   return (
     <section className="preview" aria-label="Nike System Error">
       <div lang="en">Object_001 / Air Max Plus</div>
-      <h2 lang="en">Beyond Reality</h2>
+      <h2 lang="en">Beyond the Ordinary.</h2>
       <img
         src={import.meta.env.BASE_URL + 'preview.webp'}
-        alt="Хромированный Nike Air Max Plus на фоне красного кольца"
+        alt="Хромированный Nike Air Max Plus под лучом холодного света"
         width="1366"
         height="1080"
       />

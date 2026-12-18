@@ -1,4 +1,4 @@
-uniform float uFrom, uTo, uMix;
+uniform float uFrom, uTo, uMix, uChrome;
 varying vec3 vPoint;
 
 // Move the same stepped write head across the solid and the edge pass.

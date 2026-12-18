@@ -11,7 +11,7 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from 'three'
-import { analysis, ease } from '../store/analysis'
+import { analysis, ease, finaleStart, handoff } from '../store/analysis'
 import { finishes, lab } from '../store/materialLab'
 import { SceneContext } from '../store/scene'
 import { labMaterials } from '../materials/lab'
@@ -112,7 +112,8 @@ export function useMaterialLab(
     const backdrop = (s.backdrop ??=
       hero.querySelector<HTMLElement>('.lab-light')!)
     const rebuild = (s.rebuild ??= hero.querySelector<HTMLElement>('.rebuild')!)
-    const out = ease(analysis.progress - 10 / 3, 0, 0.115)
+    const exitProgress = analysis.progress - finaleStart
+    const out = ease(exitProgress, 0, 0.115)
     if (s.progress !== progress || s.exit !== out) {
       s.exit = out
       const alpha = ease(progress, 0.25, 0.76)
@@ -144,7 +145,7 @@ export function useMaterialLab(
     }
     // A reduced-motion jump can skip the lab entirely. Track the scroll
     // interval separately so returning still restores the original lights.
-    if (analysis.progress >= 10 / 3 + 0.19) {
+    if (exitProgress >= handoff) {
       hero.removeAttribute('data-luminous')
       return
     }
@@ -202,17 +203,28 @@ export function useMaterialLab(
       invalidate()
     const mode = finishes[s.to],
       previous = finishes[s.from]
-    const power = MathUtils.lerp(previous.power, mode.power, s.mix)
-    const radiance = MathUtils.lerp(previous.radiance, mode.radiance, s.mix)
+    const restore = ease(exitProgress, 0.02, handoff)
+    u.uChrome.value = restore
+    const power = MathUtils.lerp(
+      MathUtils.lerp(previous.power, mode.power, s.mix),
+      finishes[0].power,
+      restore,
+    )
+    const radiance = MathUtils.lerp(
+      MathUtils.lerp(previous.radiance, mode.radiance, s.mix),
+      finishes[0].radiance,
+      restore,
+    )
     scene.environmentIntensity = MathUtils.lerp(0.65, radiance, enter)
     scene.environmentRotation.y =
-      enter * (0.16 + 0.13 * MathUtils.lerp(s.from, s.to, s.mix))
+      enter *
+      (0.16 + 0.13 * MathUtils.lerp(s.from, s.to, s.mix) * (1 - restore))
     key.intensity = MathUtils.lerp(0.4, power, enter)
     key.color
       .set('#ffffff')
       .lerp(
         s.light.set(previous.light).lerp(s.accent.set(mode.light), s.mix),
-        enter,
+        enter * (1 - restore),
       )
     model.mesh.material = surface
     overlay.wire.material = wire

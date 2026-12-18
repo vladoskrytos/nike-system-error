@@ -77,7 +77,7 @@ export function chrome(mask: Texture, uniforms: ScanUniforms) {
             vec3 V=normalize(vViewPosition);
             float rim=1.-abs(dot(normal,V));
             float arc=1.-smoothstep(.0,.22,abs(dot(normal,V)-.41));
-            outgoingLight+=uReveal*vec3(3.9,.032,.014)*(pow(rim,3.)+.31*arc*arc);
+            outgoingLight+=uReveal*vec3(.39,.75,1.15)*(pow(rim,3.)+.13*arc*arc);
           }
           #include <opaque_fragment>`,
         )

@@ -1,20 +1,20 @@
 import { useFrame } from '@react-three/fiber'
 import { useContext, useMemo, useEffect, type RefObject } from 'react'
 import {
-  AdditiveBlending,
+  Color,
+  Euler,
+  MathUtils,
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
   Vector2,
   Vector3,
   Quaternion,
-  Euler,
-  Color,
   type Group,
   type DirectionalLight,
   type MeshStandardMaterial,
 } from 'three'
-import { analysis, ease } from '../store/analysis'
+import { analysis, ease, finaleStart, handoff } from '../store/analysis'
 import { SceneContext } from '../store/scene'
 import type { ScanUniforms } from '../materials/scanner'
 import halo from '../shaders/halo.glsl?raw'
@@ -27,27 +27,32 @@ export function useFinalReveal(
 ) {
   const { reduced } = useContext(SceneContext)
   const s = useMemo(() => {
-    const ring = new Mesh(
+    const glow = new Mesh(
       new PlaneGeometry(2, 2),
       new ShaderMaterial({
-        uniforms: { uForm: { value: 0 }, uScale: { value: new Vector2() } },
+        uniforms: {
+          uForm: { value: 0 },
+          uCenter: { value: new Vector2() },
+          uAspect: { value: 1 },
+        },
         vertexShader:
           'varying vec2 vUV; void main(){vUV=uv; gl_Position=vec4(position.xy,.9999,1.);}',
         fragmentShader: halo,
         transparent: true,
-        blending: AdditiveBlending,
         depthWrite: false,
       }),
     )
-    ring.frustumCulled = false
-    ring.visible = false
+    glow.frustumCulled = false
+    glow.visible = false
+    glow.renderOrder = -1
     return {
-      ring,
+      glow,
       pos: new Vector3(),
       rot: new Quaternion(),
       angles: new Euler(),
-      red: new Color('#ff2211'),
+      ice: new Color('#bde6ff'),
       base: new Color('#e1ecff'),
+      keyColor: new Color('#f4f9ff'),
       progress: 0,
       rim: null as DirectionalLight | null,
       key: null as DirectionalLight | null,
@@ -55,62 +60,66 @@ export function useFinalReveal(
   }, [])
   useEffect(
     () => () => {
-      s.ring.geometry.dispose()
-      s.ring.material.dispose()
+      s.glow.geometry.dispose()
+      s.glow.material.dispose()
     },
     [s],
   )
   useFrame(({ camera, scene, size }) => {
     const g = ref.current
-    const p = Math.min(1, Math.max(0, analysis.progress - 10 / 3))
+    const p = MathUtils.clamp(analysis.progress - finaleStart, 0, 1)
     if (!g || (!p && !s.progress)) return
     if (p !== s.progress) finale.seek(p)
     s.progress = p
     const rim = (s.rim ??= scene.getObjectByName('Rim') as DirectionalLight)
-    const form = ease(p, 0.42, 0.86)
-    const light = ease(p, 0.39, 0.79)
-    rim.color.copy(s.base).lerp(s.red, light)
-    rim.intensity = 1.3 + light * 6
+    const light = ease(p, handoff, 0.86)
+    rim.color.copy(s.base).lerp(s.ice, light)
+    rim.intensity = 1.3 + light * 5.2
     model.uniforms.uReveal.value = light
-    const ring = s.ring
-    ring.visible = form > 0
-    if (p < 0.19) {
-      camera.position.x +=
-        (g.parent!.position.x - camera.position.x) * ease(p, 0, 0.19)
-      camera.updateMatrixWorld()
-      return
-    }
-    // The reboot covers the hand-off. The lab hook reconstructs the user's
-    // material and orientation every frame when scrubbing back.
+    s.glow.visible = p > 0
+    if (!p) return
+
+    // The lab reconstructs its pose on every frame until the blend reaches 1.
+    const blend = ease(p, 0, handoff)
+    const aspect = size.width / size.height
+    const portrait = aspect <= 1
+    const settle = ease(p, 0.34, 0.85)
+    const turn = reduced ? 0 : 1 - ease(p, handoff, 1)
+    const x = 0.5 + (portrait ? 0 : 0.18) * settle
+    const y = 0.5 - (portrait ? 0.088 : 0) * settle
+    const distance = portrait
+      ? Math.max(7.5, 14.5 * aspect)
+      : 7.15 + 1.18 * (1 - ease(aspect, 1.18, 1.58))
+    const frame = 2 * distance * Math.tan(Math.PI / 12)
+    const pivot = g.parent!.position
+    s.pos.set(
+      pivot.x - (x - 0.5) * frame * aspect,
+      pivot.y - (y - 0.5) * frame,
+      distance,
+    )
+    camera.position.lerp(s.pos, blend)
+    camera.quaternion.identity()
+    camera.updateMatrixWorld()
+    s.angles.set(
+      0.22 + 0.21 * turn,
+      0.22 + 1.28 * turn,
+      (portrait ? 0.2 : 0.4) - 0.4 * turn,
+      'YXZ',
+    )
+    g.quaternion.slerp(s.rot.setFromEuler(s.angles), blend)
+
+    const u = s.glow.material.uniforms
+    u.uCenter.value.set(x, y)
+    u.uAspect.value = aspect
+    u.uForm.value = ease(p, 0, 0.54)
+    if (p < handoff) return
     rig.visible = false
     model.mesh.material = model.surface
-    scene.environmentIntensity = 0.78
-    scene.environmentRotation.y = 0.36
+    scene.environmentIntensity = 0.71 + 0.19 * light
+    scene.environmentRotation.y = 0.16 + 0.21 * light
     const key = (s.key ??= scene.getObjectByName('Key') as DirectionalLight)
-    key.color.set('#ffffff')
-    key.intensity = 0.7
-    const aspect = size.width / size.height
-    const mobile = aspect <= 1
-    const radius = Math.min(mobile ? 0.246 : 0.284, aspect * 0.389)
-    ring.material.uniforms.uScale.value.set(aspect / radius, 1 / radius)
-    ring.material.uniforms.uForm.value = form
-    const travel = reduced ? 1 : ease(p, 0.275, 0.93)
-    const azimuth = (1 - travel) * 2.65 - 0.18
-    const elevation = 0.1 + 0.36 * Math.sin(travel * Math.PI)
-    const distance =
-      (mobile ? Math.max(7.05, 12.1 * aspect) : 6.75) + 0.92 * (1 - travel)
-    const pivot = g.parent!.position
-    s.pos
-      .setFromSphericalCoords(distance, Math.PI / 2 - elevation, azimuth)
-      .add(pivot)
-    camera.position.copy(s.pos)
-    camera.lookAt(pivot)
-    camera.updateMatrixWorld()
-    g.quaternion.copy(
-      s.rot.setFromEuler(
-        s.angles.set(0.025, 0.12, mobile ? 0.24 : 0.043, 'YXZ'),
-      ),
-    )
+    key.color.set('#ffffff').lerp(s.keyColor, light)
+    key.intensity = 0.48 + 1.15 * light
   })
-  return s.ring
+  return s.glow
 }

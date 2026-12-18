@@ -16,7 +16,7 @@ import {
   type MeshStandardMaterial,
 } from 'three'
 import { SceneContext } from '../store/scene'
-import { analysis, ease } from '../store/analysis'
+import { analysis, ease, finaleStart } from '../store/analysis'
 import { sampleSurface } from '../utils/sampleSurface'
 import type { ScanUniforms } from '../materials/scanner'
 import fracture from '../shaders/fracture.glsl?raw'
@@ -54,6 +54,7 @@ export function useRealityCorrupted(
       uPointer: { value: new Vector3(0, 0, 0) },
       uViewport: { value: new Vector2(1, 1) },
       uPixelScale: { value: 1 },
+      uDrift: { value: 0 },
     }
     const material = new ShaderMaterial({
       uniforms: values,
@@ -177,7 +178,13 @@ export function useRealityCorrupted(
     overlay.plane.visible = p === 0
     if (p > 0) overlay.rig.visible = p > 0.2 && p < 0.65
     surface.visible = p < 0.65 || restore > 0.5
-    points.visible = p > 0.4 && restore < 0.8
+    const drift = analysis.progress - finaleStart
+    const dust = !reduced && drift > 0 && drift < 0.64
+    if (dust || values.uDrift.value) {
+      values.uDrift.value = dust ? drift : 0
+      points.geometry.setDrawRange(0, dust ? Math.floor(count / 90) : count)
+    }
+    points.visible = dust || (p > 0.4 && restore < 0.8)
     cloud.hud ??= corruptionDisplay()
     cloud.hud(p, reduced, restore)
     cloud.restoreHUD ??= reconstructionDisplay()
@@ -187,6 +194,11 @@ export function useRealityCorrupted(
       input.set(0, 0, 0)
     }
     if (!p) return
+    // After reconstruction only the small drift pass still needs particle data.
+    if (restore === 1 && analysis.progress >= finaleStart) {
+      if (dust) values.uPixelScale.value = gl.getPixelRatio()
+      return
+    }
     // Convert pointer coordinates to projected scene space. Touch is passive.
     if (!input.z && aim.z) input.set(aim.x, aim.y, 0)
     input.lerp(aim, reduced ? 1 : 1 - Math.exp(-11 * dt))

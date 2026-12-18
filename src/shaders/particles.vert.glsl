@@ -2,7 +2,7 @@ attribute vec3 aTarget;
 attribute vec4 aSeeds;
 uniform vec3 uPointer;
 uniform vec2 uViewport;
-uniform float uPixelScale;
+uniform float uPixelScale, uDrift;
 uniform sampler2D uMask;
 varying vec3 vTint;
 varying float vAlpha;
@@ -17,6 +17,19 @@ vec2 turn(vec2 p,float a){
 }
 #include <attraction>
 void main(){
+  if (uDrift > 0.) {
+    vec3 dust = position + (aSeeds.xyz - .5) * (.15 + 1.6 * uDrift);
+    dust.y += uDrift * (.35 + aSeeds.y);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(dust, 1.);
+    gl_PointSize = clamp((1.5 + 2. * aSeeds.x) * uPixelScale, 1., 5.);
+    vAlpha = smoothstep(0., .13, uDrift) * (1. - smoothstep(.16, .64, uDrift)) * aSeeds.y;
+    vTint = vec3(.73, .86, 1.);
+    vCore = .55;
+    #ifndef COMPACT
+      vTrail = vec3(1., 0., 1.);
+    #endif
+    return;
+  }
   float opacity=1.;
   float travel;
   float converted;

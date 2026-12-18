@@ -3,208 +3,160 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  letter-spacing: 0.1em;
-  --red: #ff3529;
+  letter-spacing: 0.075em;
 }
-.reboot,
-.final-meta,
-.reveal-title,
+.final-head,
+.final-footer,
+.final-copy,
 .final-end {
-  opacity: 0;
-}
-.reboot {
-  position: absolute;
-  inset: 0;
-  background: #080808;
-  display: grid;
-  place-items: center;
-  z-index: 1;
-}
-.reboot > div {
-  width: min(87vw, 130vh);
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.reboot h2,
-.reveal-title {
-  font:
-    400 min(7.5vw, 11vh)/0.94 Archivo,
-    sans-serif;
-  letter-spacing: -0.07em;
-  margin: 0;
-}
-.reboot output {
-  font-size: min(3vw, 4vh);
-  color: var(--red);
-}
-.reboot i {
-  width: 100%;
-  height: 4px;
-  background: #282828;
-  margin-top: 3vh;
-}
-.reboot i:before {
-  content: '';
-  display: block;
-  height: 100%;
-  background: var(--red);
-  transform-origin: left;
-  transform: scaleX(var(--charge));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .reboot.fault h2 {
-    text-shadow:
-      -0.06em 0 #f01515,
-      0.035em 0 #49d7f6;
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 38%,
-      0 38%,
-      0 41%,
-      100% 41%,
-      100% 72%,
-      0 72%,
-      0 73%,
-      100% 73%,
-      100% 100%,
-      0 100%
-    );
-  }
-}
-.final-meta,
-.final-end,
-.reveal-title {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  text-align: center;
 }
 .final-head,
-.final-status {
+.final-footer,
+.final-end,
+.final-message,
+.reveal-title span {
+  opacity: 0;
+}
+.final-head,
+.final-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: var(--band);
+  color: #b6bcc3;
 }
 .final-head {
-  height: 9vh;
-  border-bottom: 1px solid #ffffff30;
+  top: 0;
+  border-bottom: 1px solid #ffffff38;
 }
-.final-head span {
+.final-head .swoosh {
+  color: white;
+}
+.final-head span:nth-child(2) {
   position: absolute;
   left: 50%;
-  translate: -50% 0;
+  transform: translateX(-50%);
 }
-.final-head span:before {
-  content: '';
-  display: inline-block;
-  width: 0.65em;
-  height: 0.65em;
-  border-radius: 100%;
-  background: var(--acid);
-  margin-right: 1em;
+.final-head b {
+  color: var(--acid);
+  font-weight: inherit;
+}
+.final-copy {
+  top: 24%;
 }
 .reveal-title {
-  top: 11%;
-  font-size: min(10.55vw, 14vh);
-  white-space: nowrap;
-  line-height: 0.9;
+  margin: 0 0 0 -0.05em;
+  font: 400 min(7.95vw, 13.4dvh)/0.86 Archivo, sans-serif;
+  letter-spacing: -0.055em;
 }
-.final-status {
-  top: 51%;
-  color: #ddd;
-  font-size: 0.94em;
+.reveal-title span {
+  display: block;
+  width: fit-content;
 }
-.final-status span:before {
-  content: '+';
-  color: var(--red);
-  margin-right: 0.9em;
+.reveal-title span:last-child {
+  color: #dce8f4;
+}
+.reveal-title em {
+  color: var(--acid);
+}
+.final-message {
+  margin-top: 3.8dvh;
+  font-size: 1.05em;
+  letter-spacing: 0.14em;
 }
 .final-end {
-  bottom: 0;
-  height: 18.5%;
+  bottom: 18%;
   display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.final-end > div {
-  letter-spacing: 0.41em;
-  font-size: 1.04em;
 }
 .final-end button {
-  font: inherit;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 1em;
+  justify-content: center;
+  gap: 1.2em;
+  height: clamp(44px, 6.5dvh, 68px);
+  padding: 0 1.8em;
+  border-radius: 100px;
+  border: 1px solid #ffffff70;
   color: white;
-  background: #100707;
-  border: 1px solid var(--red);
-  padding: 0 2em;
-  height: clamp(38px, 6vh, 66px);
-  cursor: pointer;
+  background: #08080855;
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
 }
 .final-end button:enabled {
   pointer-events: auto;
+  cursor: pointer;
 }
-.final-end button svg {
-  width: 1.45em;
-  color: var(--red);
+.final-end svg {
+  color: var(--acid);
+  width: 1.55em;
 }
-.final-end button:hover,
-.final-end button:focus-visible {
-  background: var(--red);
+.final-end button:is(:hover, :focus-visible) {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: #080808;
 }
-.final-end button:hover svg,
-.final-end button:focus-visible svg {
-  color: white;
+.final-end button:is(:hover, :focus-visible) svg {
+  color: inherit;
 }
-.final-end footer {
-  position: static;
-  width: 100%;
-  height: 6vh;
-  display: grid;
-  grid-template-columns: 1fr;
-  color: #aaa;
+.final-footer {
+  border-top: 1px solid #ffffff38;
+}
+.final-footer span:last-child {
   text-transform: none;
-  font-size: 0.94em;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.015em;
+  color: #aaa;
 }
 @media (max-aspect-ratio: 1/1) {
-  .reveal-title {
-    top: 12%;
-    font-size: min(17vw, 9vh);
-    line-height: 0.86;
+  .final-head {
+    height: 8%;
+    font-size: clamp(9px, 2.4vw, 13px);
+    letter-spacing: 0.035em;
   }
-  .reveal-title span {
+  .final-head span:nth-child(2) {
+    position: static;
+    transform: none;
+  }
+  .final-head b {
     display: block;
+    margin-top: 0.25em;
   }
-  .final-status {
-    top: 74%;
-    font-size: clamp(9px, 2.25vw, 12px);
+  .final-head span:last-child {
+    text-align: right;
+  }
+  .final-copy {
+    top: 11.5%;
+  }
+  .reveal-title {
+    font-size: min(14.8vw, 9.3dvh);
+  }
+  .final-message {
+    margin-top: 1.9dvh;
+    font-size: clamp(9px, 2.55vw, 14px);
+    letter-spacing: 0.08em;
   }
   .final-end {
-    height: 20%;
+    bottom: 12.5%;
+    justify-content: center;
   }
-  .final-head span {
-    font-size: 0.9em;
-  }
-  .final-end footer {
-    font-size: clamp(9px, 2.35vw, 13px);
+  .final-footer {
+    height: 9.5%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75em;
+    font-size: clamp(9px, 2.45vw, 13px);
+    text-align: center;
   }
 }
-@media (max-height: 520px) and (orientation: landscape) {
-  .final-end {
-    height: 20%;
-  }
-  .final-end button {
-    height: 9vh;
-  }
-  .final-end footer {
-    height: 7vh;
-  }
+@media (orientation: landscape) and (max-height: 520px) {
+  .final-copy { top: 20%; }
+  .final-end { bottom: 16%; }
+  .final-end button { height: 10dvh; }
+  .final-footer { font-size: 0.93em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-title span { transform: none !important; }
 }

@@ -1,25 +1,23 @@
 varying vec2 vUV;
-uniform float uForm;
-uniform vec2 uScale;
-void main(){
- vec2 p=(vUV-.5)*uScale;
- float angle=atan(p.y,p.x);
- float r=length(p);
- float a=angle+uForm*1.9;
- float ripple=.009*sin(7.*a)+.004*sin(19.*a)+.002*sin(43.*a);
- float d=r-1.+ripple;
- float sweep=abs(atan(p.x,p.y))/3.141593;
- float strength=smoothstep(sweep,sweep+.13,uForm*1.14);
- if(strength==0. || r>2.65){gl_FragColor=vec4(0.,0.,0.,1.);return;}
- float core=exp(-abs(d)*168.);
- float strands=0.;
- if(abs(d)<.15)for(int i=1;i<=5;i++){
-   float k=float(i);
-   float thread=d+.017*k*sin(a*3.+k*1.7+.61*sin(8.*a))+.012*sin(16.*a+k);
-   strands+=exp(-abs(thread)*270.)*(.25+.22*sin(k+a*5.));
- }
- float power=.77+.23*sin(5.*angle+.7*sin(13.*angle));
- float glow=(.76*exp(-abs(d)*17.)+.36*exp(-abs(d)*4.))*power;
- vec3 rgb=vec3(1.,.026,.007)*(glow+strands*1.65)+vec3(1.7,.45,.28)*core;
- gl_FragColor=vec4(rgb*strength,1.);
+uniform float uForm, uAspect;
+uniform vec2 uCenter;
+
+void main() {
+  vec2 p = (vUV - uCenter) * vec2(uAspect, 1.);
+  float depth = 1. - vUV.y;
+  float portrait = 1. - step(1.001, uAspect);
+  float scale = mix(1., clamp(uAspect * 1.35, .55, .88), portrait);
+  p /= scale;
+  float width = .135 + .26 * depth;
+  float axis = (p.x - .10 * p.y) / width;
+  float shaft = exp(-axis * axis * 1.75) * exp(-depth * 2.45);
+  shaft *= mix(1., .15 + .85 * smoothstep(.27, .53, depth), portrait);
+  float veil = exp(-dot(p * vec2(1.45, 1.1), p * vec2(1.45, 1.1)) * 6.);
+  float pool = exp(-p.x*p.x*10. - pow(abs(p.y + .295) * 26., 2.));
+  vec3 mist = vec3(.51, .65, .78) * shaft + vec3(.19, .26, .34) * veil;
+  mist += vec3(.07, .09, .12) * pool;
+  mist *= 1. - .9 * smoothstep(.72, .96, depth);
+  mist *= mix(1., smoothstep(.12, .54, depth), portrait);
+  float noise = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))));
+  gl_FragColor = vec4(vec3(.026) + mist + (noise - .5) * .012, uForm);
 }

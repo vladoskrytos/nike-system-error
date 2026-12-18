@@ -1,4 +1,7 @@
 // Shared by the DOM and the single R3F root. No React renders while scrubbing.
+export const finaleStart = 10 / 3
+export const handoff = 0.36
+
 export const analysis = {
   restart: () => {},
   target: 0,

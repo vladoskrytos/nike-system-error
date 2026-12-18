@@ -113,10 +113,10 @@ function Shoe({ resources }: { resources: BootResources }) {
     applyCorruption,
   )
   useMaterialLab(ref, model, overlay)
-  const ring = useFinalReveal(ref, model, overlay.rig)
+  const glow = useFinalReveal(ref, model, overlay.rig)
   return (
     <group position={[-width * 0.022, height * 0.019, 0]}>
-      <primitive object={ring} dispose={null} />
+      <primitive object={glow} dispose={null} />
       <group ref={ref} rotation={[0.07, 0.11, 0]}>
         <group rotation={[0, 0, 0.23]} scale={scale}>
           <group rotation={[0, Math.PI / 2, 0]}>

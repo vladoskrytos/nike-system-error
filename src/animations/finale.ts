@@ -2,50 +2,34 @@ import { gsap } from 'gsap'
 import { analysis } from '../store/analysis'
 
 export const finale = { seek: (_progress: number) => {} }
+
 export function connectFinale(root: HTMLElement) {
-  const get = gsap.utils.selector(root)
-  const boot = get('.reboot')[0]
-  const count = boot.querySelector('output')!
   const button = root.querySelector('button')!
-  const state = { value: 0 }
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const get = gsap.utils.selector(root)
   const timeline = gsap
-    .timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
-    .to(boot, { opacity: 1, duration: 0.115 }, 0.015)
-    .to(state, { value: 100, ease: 'none', duration: 0.185 }, 0.103)
-    .to(boot, { opacity: 0, duration: 0.115 }, 0.32)
+    .timeline({ paused: true, defaults: { ease: 'power2.out' } })
+    .to(get('.final-head'), { opacity: 1, duration: 0.19 }, 0.37)
     .fromTo(
-      get('.reveal-title'),
-      {
-        opacity: 0,
-        yPercent: matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 0
-          : 25,
-      },
-      { opacity: 1, yPercent: 0, duration: 0.22 },
-      0.61,
+      get('.reveal-title span'),
+      { opacity: 0, yPercent: 28 },
+      { opacity: 1, yPercent: 0, duration: 0.21, stagger: 0.055 },
+      0.54,
     )
-    .to(get('.final-meta'), { opacity: 1, duration: 0.16 }, 0.74)
-    .to(get('.final-end'), { opacity: 1, duration: 0.12 }, 0.865)
-    .set({}, {}, 1)
+    .to(get('.final-message'), { opacity: 1, duration: 0.16 }, 0.76)
+    .to(get('.final-end,.final-footer'), { opacity: 1, duration: 0.15 }, 0.85)
+
   finale.seek = (p) => {
     timeline.progress(p)
-    const percent = Math.round(state.value)
-    count.textContent = percent + '%'
-    boot.style.setProperty('--charge', String(state.value / 100))
-    boot.classList.toggle(
-      'fault',
-      (p > 0.11 && p < 0.132) || (p > 0.297 && p < 0.315),
-    )
-    root.setAttribute('aria-hidden', String(p < 0.08))
-    button.disabled = p < 0.94
+    root.setAttribute('aria-hidden', String(p < 0.4))
+    button.disabled = p < 0.93
   }
+
   let reset: gsap.core.Timeline | undefined
-  const restart = () => {
+  const replay = () => {
     const hero = analysis.hero
     if (!hero || reset?.isActive()) return
-    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 0
-      : 0.24
+    const duration = motion.matches ? 0 : 0.24
     reset = gsap
       .timeline()
       .to(hero, { opacity: 0, duration })
@@ -58,11 +42,11 @@ export function connectFinale(root: HTMLElement) {
       })
       .to(hero, { opacity: 1, duration, clearProps: 'opacity' }, '+=0.06')
   }
-  button.addEventListener('click', restart)
+  button.addEventListener('click', replay)
   return () => {
     timeline.kill()
     reset?.kill()
-    button.removeEventListener('click', restart)
+    button.removeEventListener('click', replay)
     finale.seek = () => {}
   }
 }

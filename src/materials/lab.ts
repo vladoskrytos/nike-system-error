@@ -18,6 +18,7 @@ export function labMaterials(chrome: MeshStandardMaterial) {
     uFrom: { value: 0 },
     uTo: { value: 0 },
     uMix: { value: 1 },
+    uChrome: { value: 0 },
     uOriginal: { value: null as Texture | null },
     uAccent: { value: new Color('#ccff00') },
   }
@@ -47,11 +48,17 @@ export function labMaterials(chrome: MeshStandardMaterial) {
       #include <normal_fragment_maps>
       float edge=writeDistance();
       float id=finishID(edge);
+      vec3 silver = diffuseColor.rgb;
+      float polishWidth = roughnessFactor;
       applyFinish(id,normal,normalize(vViewPosition),diffuseColor.rgb,roughnessFactor,metalnessFactor,totalEmissiveRadiance);
       if(uMix>0. && uMix<1.){
         float band=1.-smoothstep(.0,.032,abs(edge));
         totalEmissiveRadiance+=uAccent*(2.5*band*band+.23*band);
       }
+      diffuseColor.rgb = mix(diffuseColor.rgb, silver, uChrome);
+      roughnessFactor = mix(roughnessFactor, polishWidth, uChrome);
+      metalnessFactor = mix(metalnessFactor, 1., uChrome);
+      totalEmissiveRadiance *= 1. - uChrome;
     `,
         )
         .replace('void main() {', finishes + '\nvoid main() {')
@@ -77,7 +84,7 @@ export function labMaterials(chrome: MeshStandardMaterial) {
     void main(){
       if(abs(finishID(writeDistance())-3.)>.1)discard;
       float energy=.47+.2*sin(8.*vPoint.z+13.*vPoint.y);
-      gl_FragColor=vec4(.44,1.,.026,energy);
+      gl_FragColor=vec4(.44,1.,.026,energy*(1.-uChrome));
     }`,
   })
   let pending = false,
